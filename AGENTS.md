@@ -1,27 +1,9 @@
-# Project Isolation Rules & Agent Guidelines
+<!-- BEGIN:nextjs-agent-rules -->
 
-These permanent project rules apply throughout the development of this repository.
+## This is NOT the Next.js you know
 
-## Core Rules
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
-1. **Independent Project:** Treat this repository as an independent project.
-2. **No Cross-Project Contamination:** Do not import, reuse, search for, or copy architecture, code, naming conventions, database designs, UI components, documentation, or decisions from any previous project.
-3. **No Historical Cross-References:** Do not reference past conversations or previous project folders.
-4. **Sole Source of Truth:** Treat the documentation inside this repository as the sole source of truth for product requirements and technical decisions.
-5. **No Invented Decisions:** Never invent missing architecture decisions. Identify ambiguity and ask before making major changes.
-6. **Justify External Additions:** Do not introduce a new library, framework, database, or external service without explaining why it is needed.
-7. **Architectural Consistency:** Never replace an existing architecture simply because another architecture appears easier.
-8. **Scoped Implementation:** Implement only the feature requested in the current task.
-9. **Minimal Scope Footprint:** Do not modify unrelated modules or files.
-10. **Authentic Functionality:** Do not generate fake functionality and describe it as working functionality.
-11. **Quality & Robustness:** Every feature must include appropriate validation, error handling, and verification.
-12. **Mandatory Task Completion Reporting:** After completing a development task, report:
-    - Files created.
-    - Files modified.
-    - Dependencies added.
-    - Tests executed.
-    - Tests passed and failed.
-    - Known limitations.
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
----
-> **IMPORTANT:** These rules apply throughout the development of this repository.
+<!-- END:nextjs-agent-rules -->
