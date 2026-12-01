@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { DashboardShell } from "@/components/shared/dashboard-shell";
+import { LogoutButton } from "@/components/shared/logout-button";
 import { Badge } from "@/components/ui/badge";
 import { providerNavItems } from "@/config/navigation";
 
@@ -12,7 +13,12 @@ export function ProviderShell({ children }: { children: ReactNode }) {
       portalTitle="Provider Portal"
       homeHref="/provider"
       navItems={providerNavItems}
-      headerSlot={<Badge variant="info">Provider</Badge>}
+      headerSlot={
+        <>
+          <Badge variant="info">Provider</Badge>
+          <LogoutButton variant="outline" />
+        </>
+      }
     >
       {children}
     </DashboardShell>

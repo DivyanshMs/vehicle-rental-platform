@@ -12,15 +12,13 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
         navItems={publicNavItems}
         rightSlot={
           <>
-            <Link href="/dashboard/bookings">
+            <Link href="/login">
               <Button variant="ghost" size="sm">
-                My Bookings
+                Log In
               </Button>
             </Link>
-            <Link href="/provider">
-              <Button variant="outline" size="sm">
-                Provider Portal
-              </Button>
+            <Link href="/register">
+              <Button size="sm">Sign Up</Button>
             </Link>
           </>
         }

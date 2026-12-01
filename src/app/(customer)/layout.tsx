@@ -1,7 +1,12 @@
 import type { ReactNode } from "react";
 import { CustomerNavbar } from "@/components/customer/customer-navbar";
+import { requireCustomerPage } from "@/lib/auth/session";
 
-export default function CustomerLayout({ children }: { children: ReactNode }) {
+export const instant = false;
+
+export default async function CustomerLayout({ children }: { children: ReactNode }) {
+  await requireCustomerPage("/dashboard/bookings");
+
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <CustomerNavbar />

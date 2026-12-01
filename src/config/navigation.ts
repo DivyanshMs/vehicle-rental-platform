@@ -2,7 +2,7 @@ import type { NavItem } from "@/types/domain";
 
 export const publicNavItems: NavItem[] = [
   { label: "Explore Vehicles", href: "/search" },
-  { label: "Become a Provider", href: "/provider" },
+  { label: "Become a Provider", href: "/become-a-provider" },
 ];
 
 export const customerNavItems: NavItem[] = [

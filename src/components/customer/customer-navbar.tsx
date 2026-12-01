@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LogoutButton } from "@/components/shared/logout-button";
 import { TopNavbar } from "@/components/shared/top-navbar";
 import { Button } from "@/components/ui/button";
 import { customerNavItems } from "@/config/navigation";
@@ -12,11 +13,14 @@ export function CustomerNavbar() {
       subtitle="Customer Portal"
       navItems={customerNavItems}
       rightSlot={
-        <Link href="/search">
-          <Button variant="outline" size="sm">
-            Find Vehicles
-          </Button>
-        </Link>
+        <>
+          <Link href="/search">
+            <Button variant="outline" size="sm">
+              Find Vehicles
+            </Button>
+          </Link>
+          <LogoutButton />
+        </>
       }
     />
   );
