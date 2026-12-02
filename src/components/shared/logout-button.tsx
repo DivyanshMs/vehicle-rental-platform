@@ -7,7 +7,13 @@ import { Button } from "@/components/ui/button";
 /**
  * Signs the user out via POST /api/auth/logout and refreshes server state.
  */
-export function LogoutButton({ variant = "ghost" }: { variant?: "ghost" | "outline" }) {
+export function LogoutButton({
+  variant = "ghost",
+  redirectTo = "/login",
+}: {
+  variant?: "ghost" | "outline";
+  redirectTo?: string | null;
+}) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -15,7 +21,9 @@ export function LogoutButton({ variant = "ghost" }: { variant?: "ghost" | "outli
     setIsLoading(true);
     try {
       await fetch("/api/auth/logout", { method: "POST" });
-      router.push("/login");
+      if (redirectTo) {
+        router.push(redirectTo);
+      }
       router.refresh();
     } finally {
       setIsLoading(false);

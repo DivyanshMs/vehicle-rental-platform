@@ -1,13 +1,19 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import { LogoutButton } from "@/components/shared/logout-button";
 import { TopNavbar } from "@/components/shared/top-navbar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { publicNavItems } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
+import { getDefaultPortalForRole, getPortalLabelForRole } from "@/lib/auth/guards";
+import { getPageAuthContext } from "@/lib/auth/session";
 
-export default function PublicLayout({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex min-h-screen flex-col">
+async function PublicHeader() {
+  const ctx = await getPageAuthContext();
+
+  if (!ctx) {
+    return (
       <TopNavbar
         navItems={publicNavItems}
         rightSlot={
@@ -23,6 +29,49 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
           </>
         }
       />
+    );
+  }
+
+  const role = ctx.profile.role;
+  const navItems =
+    role === "customer"
+      ? publicNavItems
+      : publicNavItems.filter((item) => item.href !== "/become-a-provider");
+  const portalHref = getDefaultPortalForRole(role);
+  const portalLabel = getPortalLabelForRole(role);
+  const displayName = ctx.profile.full_name || ctx.email;
+
+  return (
+    <TopNavbar
+      navItems={navItems}
+      rightSlot={
+        <>
+          <div className="flex items-center gap-2 text-xs text-muted">
+            <span className="max-w-[140px] truncate font-medium text-foreground">
+              {displayName}
+            </span>
+            <Badge variant="info">{role.toUpperCase()}</Badge>
+          </div>
+          <Link href={portalHref}>
+            <Button size="sm">{portalLabel}</Button>
+          </Link>
+          <LogoutButton variant="outline" redirectTo={null} />
+        </>
+      }
+    />
+  );
+}
+
+function PublicHeaderFallback() {
+  return <TopNavbar navItems={publicNavItems} />;
+}
+
+export default function PublicLayout({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <Suspense fallback={<PublicHeaderFallback />}>
+        <PublicHeader />
+      </Suspense>
       <main className="flex-1">{children}</main>
       <footer className="border-t border-border bg-surface py-6">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-xs text-muted sm:flex-row sm:px-6 lg:px-8">

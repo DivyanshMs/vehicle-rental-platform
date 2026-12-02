@@ -15,7 +15,7 @@ export function EmptyState({ title, description, action, className }: EmptyState
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-surface p-8 text-center",
+        "flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-surface p-8 text-center",
         className
       )}
     >

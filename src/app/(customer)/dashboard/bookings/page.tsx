@@ -4,14 +4,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireCustomerPage } from "@/lib/auth/session";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatDateTime } from "@/lib/format";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { BookingRow } from "@/types/database";
 
 export const instant = false;
 
 type CustomerBookingItem = BookingRow & {
-  vehicles: { id: string; title: string; unit_identifier: string } | null;
+  vehicles: { id: string; title: string; make: string; model: string; unit_identifier: string } | null;
   rental_shops: { id: string; name: string; city: string } | null;
 };
 
@@ -33,7 +33,7 @@ export default async function CustomerBookingsPage() {
 
   const { data: bookings } = await supabase
     .from("bookings")
-    .select("*, vehicles(id, title, unit_identifier), rental_shops(id, name, city)")
+    .select("*, vehicles(id, title, make, model, unit_identifier), rental_shops(id, name, city)")
     .eq("customer_id", ctx.userId)
     .order("created_at", { ascending: false })
     .returns<CustomerBookingItem[]>();
@@ -62,22 +62,34 @@ export default async function CustomerBookingsPage() {
         />
       ) : (
         <div className="space-y-4">
-          {bookings.map((b) => (
-            <Card key={b.id}>
-              <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <CardTitle>{b.vehicles?.title ?? "Vehicle"}</CardTitle>
-                  <CardDescription>
-                    Ref: {b.booking_reference} · {b.rental_shops?.name} ({b.rental_shops?.city})
-                  </CardDescription>
-                </div>
-                <Badge variant={statusVariant[b.status]}>{b.status.toUpperCase()}</Badge>
-              </CardHeader>
-              <CardContent className="flex flex-col gap-3 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p>
-                    {new Date(b.start_time).toLocaleString()} → {new Date(b.end_time).toLocaleString()}
-                  </p>
+          {bookings.map((b) => {
+            const vehicleName =
+              b.vehicles?.title ||
+              [b.vehicles?.make, b.vehicles?.model].filter(Boolean).join(" ") ||
+              "Vehicle";
+            const shopLabel = b.rental_shops
+              ? `${b.rental_shops.name}${b.rental_shops.city ? ` (${b.rental_shops.city})` : ""}`
+              : "Rental Shop";
+
+            return (
+              <Card key={b.id}>
+                <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                  <div>
+                    <CardTitle>
+                      {vehicleName}
+                      {b.vehicles?.unit_identifier ? ` (${b.vehicles.unit_identifier})` : ""}
+                    </CardTitle>
+                    <CardDescription>
+                      Ref: {b.booking_reference} · {shopLabel}
+                    </CardDescription>
+                  </div>
+                  <Badge variant={statusVariant[b.status]}>{b.status.toUpperCase()}</Badge>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-3 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p>
+                      {formatDateTime(b.start_time)} → {formatDateTime(b.end_time)}
+                    </p>
                   <p className="text-xs">
                     Fulfillment: {b.fulfillment_type} · Total:{" "}
                     <span className="font-semibold text-foreground">
@@ -92,7 +104,8 @@ export default async function CustomerBookingsPage() {
                 </Link>
               </CardContent>
             </Card>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

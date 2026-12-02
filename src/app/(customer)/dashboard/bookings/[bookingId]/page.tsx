@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireCustomerPage } from "@/lib/auth/session";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatDateTime } from "@/lib/format";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { BookingRow, PaymentRow } from "@/types/database";
 
@@ -77,8 +77,8 @@ export default async function CustomerBookingDetailPage({
             <CardDescription>Status: {booking.status.toUpperCase()}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-2 text-sm text-muted">
-            <p>Pickup: {new Date(booking.start_time).toLocaleString()}</p>
-            <p>Return: {new Date(booking.end_time).toLocaleString()}</p>
+            <p>Pickup: {formatDateTime(booking.start_time)}</p>
+            <p>Return: {formatDateTime(booking.end_time)}</p>
             <p>Method: {booking.fulfillment_type}</p>
             {booking.fulfillment_type === "delivery" ? (
               <p>Delivery Address: {booking.delivery_address}</p>

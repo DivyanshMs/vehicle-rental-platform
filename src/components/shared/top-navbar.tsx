@@ -15,15 +15,15 @@ export interface TopNavbarProps {
 }
 
 /**
- * Sticky responsive top navigation bar with mobile menu drawer.
+ * Flat 64px top navigation bar with 1px hairline border and mobile menu drawer.
  */
 export function TopNavbar({ navItems, subtitle, rightSlot }: TopNavbarProps) {
   const pathname = usePathname();
   const { isOpen, toggle, close } = useDisclosure(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-xs">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-border bg-surface">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-6">
         <div className="flex items-center gap-8">
           <BrandLogo subtitle={subtitle} />
           <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex">
@@ -34,12 +34,13 @@ export function TopNavbar({ navItems, subtitle, rightSlot }: TopNavbarProps) {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                    "inline-flex h-16 items-center gap-1.5 border-b-2 px-3 text-[13px] font-medium transition-colors duration-[120ms]",
                     isActive
-                      ? "bg-surface-muted text-foreground"
-                      : "text-muted hover:bg-surface-muted hover:text-foreground"
+                      ? "border-primary text-foreground"
+                      : "border-transparent text-muted hover:text-foreground"
                   )}
                 >
+                  {isActive && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />}
                   {item.label}
                 </Link>
               );
@@ -54,7 +55,7 @@ export function TopNavbar({ navItems, subtitle, rightSlot }: TopNavbarProps) {
           onClick={toggle}
           aria-expanded={isOpen}
           aria-label="Toggle navigation menu"
-          className="inline-flex items-center justify-center rounded-lg p-2 text-muted hover:bg-surface-muted hover:text-foreground md:hidden"
+          className="inline-flex items-center justify-center rounded-[6px] p-2 text-muted transition-colors duration-[120ms] hover:bg-surface-muted hover:text-foreground md:hidden"
         >
           <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
             {isOpen ? (
@@ -77,9 +78,9 @@ export function TopNavbar({ navItems, subtitle, rightSlot }: TopNavbarProps) {
                   href={item.href}
                   onClick={close}
                   className={cn(
-                    "rounded-lg px-3 py-2 text-sm font-medium",
+                    "inline-flex items-center gap-2 rounded-[6px] px-3 py-2 text-sm font-medium transition-colors duration-[120ms]",
                     isActive
-                      ? "bg-surface-muted text-foreground"
+                      ? "bg-primary text-primary-foreground"
                       : "text-muted hover:bg-surface-muted hover:text-foreground"
                   )}
                 >
@@ -88,7 +89,9 @@ export function TopNavbar({ navItems, subtitle, rightSlot }: TopNavbarProps) {
               );
             })}
           </nav>
-          {rightSlot && <div className="mt-3 flex flex-col gap-2 border-t border-border pt-3">{rightSlot}</div>}
+          {rightSlot && (
+            <div className="mt-3 flex flex-col gap-2 border-t border-border pt-3">{rightSlot}</div>
+          )}
         </div>
       )}
     </header>

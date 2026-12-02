@@ -7,6 +7,7 @@ import {
   canAccessCustomerPortal,
   canAccessProviderPortal,
   canManageProviderOperations,
+  getDefaultPortalForRole,
   type AuthCheckResult,
   type AuthContext,
 } from "./guards";
@@ -109,14 +110,27 @@ async function getPageAuthState(): Promise<AuthResolution> {
   return resolveAuthState();
 }
 
+/**
+ * Request-time dynamic auth lookup for public Server Components (navbar, landing, login/register).
+ */
+export async function getPageAuthContext(): Promise<AuthContext | null> {
+  const state = await getPageAuthState();
+  return state.status === "authenticated" ? state.ctx : null;
+}
+
 function handlePageAuthFailure(
   check: Extract<AuthCheckResult, { allowed: false }>,
-  loginNext: string
+  loginNext: string,
+  ctx?: AuthContext | null
 ): never {
+  const isSuspended =
+    check.code === "ACCOUNT_SUSPENDED" || check.code === "PROVIDER_SUSPENDED";
   const target =
     check.status === 401
       ? `/login?next=${encodeURIComponent(loginNext)}`
-      : `/?error=${encodeURIComponent(check.code)}`;
+      : isSuspended || !ctx
+        ? `/?error=${encodeURIComponent(check.code)}`
+        : getDefaultPortalForRole(ctx.profile.role);
 
   logAuthDiagnostic("page_redirect", {
     auth_redirect_reason: check.code,
@@ -152,7 +166,7 @@ export async function requireCustomerPage(loginNext = "/dashboard/bookings"): Pr
   const ctx = requireResolvedPageContext(state, loginNext);
   const check = canAccessCustomerPortal(ctx);
   if (!check.allowed) {
-    handlePageAuthFailure(check, loginNext);
+    handlePageAuthFailure(check, loginNext, ctx);
   }
   return ctx;
 }
@@ -165,15 +179,7 @@ export async function requireProviderPage(loginNext = "/provider"): Promise<Auth
   const ctx = requireResolvedPageContext(state, loginNext);
   const check = canAccessProviderPortal(ctx);
   if (!check.allowed) {
-    if (check.code === "PROVIDER_REQUIRED") {
-      logAuthDiagnostic("page_redirect", {
-        auth_redirect_reason: check.code,
-        status: check.status,
-        target: "/become-a-provider",
-      });
-      redirect("/become-a-provider");
-    }
-    handlePageAuthFailure(check, loginNext);
+    handlePageAuthFailure(check, loginNext, ctx);
   }
   return ctx;
 }
@@ -186,7 +192,7 @@ export async function requireAdminPage(loginNext = "/admin"): Promise<AuthContex
   const ctx = requireResolvedPageContext(state, loginNext);
   const check = canAccessAdminPortal(ctx);
   if (!check.allowed) {
-    handlePageAuthFailure(check, loginNext);
+    handlePageAuthFailure(check, loginNext, ctx);
   }
   return ctx;
 }

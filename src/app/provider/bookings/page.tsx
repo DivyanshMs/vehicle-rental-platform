@@ -1,6 +1,6 @@
 import { ProviderBookingsList, type ProviderBookingItem } from "@/components/provider/provider-bookings-list";
 import { requireProviderPage } from "@/lib/auth/session";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { fetchProviderBookings } from "@/lib/booking/provider-bookings";
 
 export const instant = false;
 
@@ -9,16 +9,8 @@ export default async function ProviderBookingsPage() {
   let bookings: ProviderBookingItem[] = [];
 
   if (ctx.provider) {
-    const supabase = await createSupabaseServerClient();
-    const { data } = await supabase
-      .from("bookings")
-      .select(
-        "*, vehicles(id, title, unit_identifier), rental_shops(id, name), profiles!bookings_customer_id_fkey(id, full_name, email, phone)"
-      )
-      .eq("provider_id", ctx.provider.id)
-      .order("start_time", { ascending: true })
-      .returns<ProviderBookingItem[]>();
-    bookings = data ?? [];
+    const { bookings: loaded } = await fetchProviderBookings(ctx.provider.id);
+    bookings = loaded;
   }
 
   return (

@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import type { ProviderTransitionAction } from "@/lib/booking/state-machine";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatDateTime } from "@/lib/format";
 import type { BookingRow } from "@/types/database";
 
 export type ProviderBookingItem = BookingRow & {
@@ -113,7 +113,9 @@ export function ProviderBookingsList({ initialBookings }: { initialBookings: Pro
                     {b.booking_reference} · {b.vehicles?.title} ({b.vehicles?.unit_identifier})
                   </CardTitle>
                   <CardDescription>
-                    Shop: {b.rental_shops?.name} · Customer: {b.profiles?.full_name || b.profiles?.email}
+                    Shop: {b.rental_shops?.name ?? "Rental Shop"} · Customer:{" "}
+                    {b.profiles?.full_name || b.profiles?.email || "Customer"}
+                    {b.profiles?.phone ? ` (${b.profiles.phone})` : ""}
                   </CardDescription>
                 </div>
                 <Badge variant={statusVariant[b.status]}>{b.status.toUpperCase()}</Badge>
@@ -121,8 +123,7 @@ export function ProviderBookingsList({ initialBookings }: { initialBookings: Pro
               <CardContent className="space-y-3 text-sm text-muted">
                 <div className="grid gap-1 text-xs sm:grid-cols-2">
                   <p>
-                    Window: {new Date(b.start_time).toLocaleString()} →{" "}
-                    {new Date(b.end_time).toLocaleString()}
+                    Window: {formatDateTime(b.start_time)} → {formatDateTime(b.end_time)}
                   </p>
                   <p>
                     Total: {formatCurrency(b.total_amount, b.currency)} · {b.fulfillment_type}

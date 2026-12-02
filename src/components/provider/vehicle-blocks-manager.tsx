@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { formatDateTime } from "@/lib/format";
 import type { VehicleBlockRow } from "@/types/database";
 
 export interface VehicleBlocksManagerProps {
@@ -115,8 +116,7 @@ export function VehicleBlocksManager({ vehicleId, initialBlocks }: VehicleBlocks
               <li key={block.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs">
                 <div>
                   <p className="font-medium text-foreground">
-                    {new Date(block.start_time).toLocaleString()} →{" "}
-                    {new Date(block.end_time).toLocaleString()}
+                    {formatDateTime(block.start_time)} → {formatDateTime(block.end_time)}
                   </p>
                   {block.reason && <p className="text-muted">{block.reason}</p>}
                 </div>

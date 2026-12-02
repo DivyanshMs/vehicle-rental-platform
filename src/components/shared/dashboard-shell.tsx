@@ -39,17 +39,30 @@ export function DashboardShell({
             href={item.href}
             onClick={close}
             className={cn(
-              "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              "inline-flex items-center justify-between rounded-[6px] px-3 py-2 text-[13px] font-medium transition-colors duration-[120ms]",
               isActive
                 ? "bg-primary text-primary-foreground"
                 : "text-muted hover:bg-surface-muted hover:text-foreground"
             )}
           >
-            {item.label}
+            <span>{item.label}</span>
+            {isActive && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />}
           </Link>
         );
       })}
     </nav>
+  );
+
+  const marketplaceLink = (
+    <div className="border-t border-border p-3">
+      <Link
+        href="/"
+        onClick={close}
+        className="block rounded-[6px] px-3 py-2 text-xs font-medium text-muted transition-colors duration-[120ms] hover:bg-surface-muted hover:text-foreground"
+      >
+        Back to Marketplace
+      </Link>
+    </div>
   );
 
   return (
@@ -60,32 +73,21 @@ export function DashboardShell({
           <BrandLogo href={homeHref} subtitle={portalTitle} />
         </div>
         <div className="flex-1 overflow-y-auto">{navContent}</div>
-        <div className="border-t border-border p-3">
-          <Link
-            href="/"
-            className="block rounded-lg px-3 py-2 text-xs font-medium text-muted hover:bg-surface-muted hover:text-foreground"
-          >
-            Back to Marketplace
-          </Link>
-        </div>
+        {marketplaceLink}
       </aside>
 
       {/* Mobile Drawer */}
       {isOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true">
-          <div
-            aria-hidden="true"
-            onClick={close}
-            className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
-          />
-          <aside className="relative z-10 flex w-64 flex-col bg-surface shadow-xl">
+          <div aria-hidden="true" onClick={close} className="fixed inset-0 bg-foreground/40" />
+          <aside className="relative z-10 flex w-64 flex-col border-r border-border bg-surface shadow-[0_8px_24px_rgba(41,41,40,0.08)]">
             <div className="flex h-16 items-center justify-between border-b border-border px-4">
               <BrandLogo href={homeHref} subtitle={portalTitle} />
               <button
                 type="button"
                 onClick={close}
                 aria-label="Close sidebar"
-                className="rounded-lg p-1.5 text-muted hover:bg-surface-muted"
+                className="rounded-[6px] p-1.5 text-muted hover:bg-surface-muted hover:text-foreground"
               >
                 <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -93,19 +95,20 @@ export function DashboardShell({
               </button>
             </div>
             <div className="flex-1 overflow-y-auto">{navContent}</div>
+            {marketplaceLink}
           </aside>
         </div>
       )}
 
       {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-border bg-surface px-4 sm:px-6">
+      <div className="flex flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-surface px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={open}
               aria-label="Open sidebar"
-              className="rounded-lg p-2 text-muted hover:bg-surface-muted hover:text-foreground lg:hidden"
+              className="rounded-[6px] p-2 text-muted hover:bg-surface-muted hover:text-foreground lg:hidden"
             >
               <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -113,9 +116,9 @@ export function DashboardShell({
             </button>
             <span className="text-sm font-semibold text-foreground lg:hidden">{portalTitle}</span>
           </div>
-          {headerSlot && <div className="flex items-center gap-3">{headerSlot}</div>}
+          <div className="flex items-center gap-3">{headerSlot}</div>
         </header>
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">{children}</main>
       </div>
     </div>
   );

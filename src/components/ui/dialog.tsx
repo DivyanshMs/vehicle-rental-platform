@@ -37,11 +37,11 @@ export function Dialog({ open, onClose, title, description, children, className 
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
+        className="fixed inset-0 bg-foreground/40"
       />
       <div
         className={cn(
-          "relative z-10 w-full max-w-lg rounded-xl border border-border bg-surface p-6 shadow-xl",
+          "relative z-10 w-full max-w-lg rounded-lg border border-border bg-surface p-6 shadow-[0_8px_24px_rgba(41,41,40,0.08)]",
           className
         )}
       >
@@ -56,7 +56,7 @@ export function Dialog({ open, onClose, title, description, children, className 
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="rounded-lg p-1.5 text-muted hover:bg-surface-muted hover:text-foreground"
+            className="rounded-[6px] p-1.5 text-muted transition-colors duration-[120ms] hover:bg-surface-muted hover:text-foreground"
           >
             <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />

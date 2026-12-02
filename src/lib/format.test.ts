@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cn } from "./cn";
-import { formatCurrency, formatDistanceKm } from "./format";
+import { formatCurrency, formatDateTime, formatDistanceKm } from "./format";
 
 describe("cn", () => {
   it("joins truthy class names and ignores falsy values", () => {
@@ -21,5 +21,12 @@ describe("formatDistanceKm", () => {
 describe("formatCurrency", () => {
   it("formats INR amounts", () => {
     expect(formatCurrency(1500, "INR")).toContain("1,500");
+  });
+});
+
+describe("formatDateTime", () => {
+  it("formats ISO timestamps deterministically in IST", () => {
+    expect(formatDateTime("2026-12-03T10:00:00.000Z")).toContain("IST");
+    expect(formatDateTime("invalid-date")).toBe("invalid-date");
   });
 });

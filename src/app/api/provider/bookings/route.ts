@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireApiAuth } from "@/lib/auth/session";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { fetchProviderBookings } from "@/lib/booking/provider-bookings";
 
 /**
  * GET /api/provider/bookings?status=...&shop_id=...
@@ -17,26 +17,15 @@ export async function GET(request: Request) {
   const status = searchParams.get("status");
   const shopId = searchParams.get("shop_id");
 
-  const supabase = await createSupabaseServerClient();
-  let query = supabase
-    .from("bookings")
-    .select(
-      "*, vehicles(id, title, unit_identifier), rental_shops(id, name), profiles!bookings_customer_id_fkey(id, full_name, email, phone), payments(status, payment_method, amount)"
-    )
-    .eq("provider_id", auth.ctx.provider.id)
-    .order("start_time", { ascending: true });
+  const { bookings, error } = await fetchProviderBookings(auth.ctx.provider.id, {
+    status,
+    shopId,
+    includePayments: true,
+  });
 
-  if (status) {
-    query = query.eq("status", status);
-  }
-  if (shopId) {
-    query = query.eq("shop_id", shopId);
-  }
-
-  const { data, error } = await query;
   if (error) {
-    return NextResponse.json({ error: { code: "DB_ERROR", message: error.message } }, { status: 400 });
+    return NextResponse.json({ error: { code: "DB_ERROR", message: error } }, { status: 400 });
   }
 
-  return NextResponse.json({ bookings: data ?? [] });
+  return NextResponse.json({ bookings });
 }

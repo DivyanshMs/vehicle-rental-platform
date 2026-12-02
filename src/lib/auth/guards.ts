@@ -1,4 +1,5 @@
 import type { ProfileRow, ProviderRow } from "@/types/database";
+import type { UserRole } from "@/types/domain";
 
 export interface AuthContext {
   userId: string;
@@ -10,6 +11,71 @@ export interface AuthContext {
 export type AuthCheckResult =
   | { allowed: true }
   | { allowed: false; status: 401 | 403; code: string; message: string };
+
+/**
+ * Maps a user role to its default authenticated portal path.
+ */
+export function getDefaultPortalForRole(role: UserRole | string | null | undefined): string {
+  switch (role) {
+    case "admin":
+      return "/admin";
+    case "provider":
+      return "/provider";
+    default:
+      return "/dashboard/bookings";
+  }
+}
+
+/**
+ * Returns a human-readable portal CTA label for the user's role.
+ */
+export function getPortalLabelForRole(role: UserRole | string | null | undefined): string {
+  switch (role) {
+    case "admin":
+      return "Admin Console";
+    case "provider":
+      return "Provider Portal";
+    default:
+      return "My Bookings";
+  }
+}
+
+/**
+ * Checks whether a relative path is permitted for the given user role.
+ */
+export function isPathPermittedForRole(
+  path: string,
+  role: UserRole | string | null | undefined,
+  hasProviderRecord = false
+): boolean {
+  if (path === "/admin" || path.startsWith("/admin/")) {
+    return role === "admin";
+  }
+  if (path === "/provider" || path.startsWith("/provider/")) {
+    return role === "provider" || role === "admin" || hasProviderRecord;
+  }
+  return true;
+}
+
+/**
+ * Resolves the safe post-login redirect target for an authenticated user.
+ * Honors a safe `next` path only if permitted for the user's role; otherwise falls back to their role portal.
+ */
+export function resolvePostLoginRedirect(
+  role: UserRole | string | null | undefined,
+  nextPath: string | null | undefined,
+  hasProviderRecord = false
+): string {
+  const defaultPortal = getDefaultPortalForRole(role);
+  const safeNext = sanitizeRedirectPath(nextPath, "");
+  if (!safeNext || safeNext === "/login" || safeNext === "/register" || safeNext === "/signup") {
+    return defaultPortal;
+  }
+  if (!isPathPermittedForRole(safeNext, role, hasProviderRecord)) {
+    return defaultPortal;
+  }
+  return safeNext;
+}
 
 /**
  * Validates that a redirect path is a safe relative path (prevents open redirects).

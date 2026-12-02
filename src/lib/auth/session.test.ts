@@ -131,4 +131,23 @@ describe("Server Page & API Auth Guards", () => {
       expect(result.response.status).toBe(500);
     }
   });
+
+  it("redirects authenticated wrong-role users to their own portal instead of /login", async () => {
+    mockGetUser.mockResolvedValue({
+      data: { user: { id: "cust-1", email: "cust@example.com" } },
+      error: null,
+    });
+    mockProfileMaybeSingle.mockResolvedValue({
+      data: { id: "cust-1", role: "customer", is_suspended: false, email: "cust@example.com" },
+      error: null,
+    });
+    mockProviderMaybeSingle.mockResolvedValue({ data: null, error: null });
+
+    await expect(requireProviderPage("/provider")).rejects.toThrow(
+      "NEXT_REDIRECT:/dashboard/bookings"
+    );
+    await expect(requireAdminPage("/admin")).rejects.toThrow(
+      "NEXT_REDIRECT:/dashboard/bookings"
+    );
+  });
 });

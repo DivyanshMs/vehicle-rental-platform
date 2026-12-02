@@ -5,6 +5,9 @@ import {
   canAccessCustomerPortal,
   canAccessProviderPortal,
   canManageProviderOperations,
+  getDefaultPortalForRole,
+  getPortalLabelForRole,
+  resolvePostLoginRedirect,
   sanitizeRedirectPath,
   type AuthContext,
 } from "./guards";
@@ -145,5 +148,34 @@ describe("Authorization Guards", () => {
     expect(sanitizeRedirectPath("/\\evil.com")).toBe("/");
     expect(sanitizeRedirectPath("https://evil.com")).toBe("/");
     expect(sanitizeRedirectPath(null, "/login")).toBe("/login");
+  });
+
+  it("maps roles to default portals and resolves safe post-login redirects", () => {
+    expect(getDefaultPortalForRole("admin")).toBe("/admin");
+    expect(getDefaultPortalForRole("provider")).toBe("/provider");
+    expect(getDefaultPortalForRole("customer")).toBe("/dashboard/bookings");
+
+    expect(getPortalLabelForRole("admin")).toBe("Admin Console");
+    expect(getPortalLabelForRole("provider")).toBe("Provider Portal");
+    expect(getPortalLabelForRole("customer")).toBe("My Bookings");
+
+    // No next param -> role default portal
+    expect(resolvePostLoginRedirect("admin", null)).toBe("/admin");
+    expect(resolvePostLoginRedirect("provider", null)).toBe("/provider");
+    expect(resolvePostLoginRedirect("customer", null)).toBe("/dashboard/bookings");
+
+    // Cross-role next param -> fallback to own portal
+    expect(resolvePostLoginRedirect("customer", "/admin")).toBe("/dashboard/bookings");
+    expect(resolvePostLoginRedirect("customer", "/provider/shops")).toBe("/dashboard/bookings");
+    expect(resolvePostLoginRedirect("provider", "/admin")).toBe("/provider");
+
+    // Permitted next param -> honored
+    expect(resolvePostLoginRedirect("admin", "/admin/providers")).toBe("/admin/providers");
+    expect(resolvePostLoginRedirect("provider", "/provider/vehicles")).toBe("/provider/vehicles");
+    expect(resolvePostLoginRedirect("customer", "/vehicles/123")).toBe("/vehicles/123");
+
+    // Unsafe or auth loop next param -> fallback
+    expect(resolvePostLoginRedirect("provider", "//evil.com")).toBe("/provider");
+    expect(resolvePostLoginRedirect("admin", "/login")).toBe("/admin");
   });
 });
