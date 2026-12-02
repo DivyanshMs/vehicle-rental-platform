@@ -1,0 +1,136 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { CancelBookingButton } from "@/components/customer/cancel-booking-button";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { requireCustomerPage } from "@/lib/auth/session";
+import { formatCurrency } from "@/lib/format";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import type { BookingRow, PaymentRow } from "@/types/database";
+
+export const instant = false;
+
+type BookingDetail = BookingRow & {
+  vehicles: { id: string; title: string; unit_identifier: string; category: string } | null;
+  rental_shops: { id: string; name: string; address_line: string; city: string; phone: string } | null;
+  booking_status_history: Array<{
+    id: string;
+    from_status: string | null;
+    to_status: string;
+    note: string | null;
+    created_at: string;
+  }>;
+  payments: PaymentRow[];
+};
+
+export default async function CustomerBookingDetailPage({
+  params,
+}: {
+  params: Promise<{ bookingId: string }>;
+}) {
+  const ctx = await requireCustomerPage("/dashboard/bookings");
+  const { bookingId } = await params;
+
+  const supabase = await createSupabaseServerClient();
+  const { data: booking } = await supabase
+    .from("bookings")
+    .select(
+      "*, vehicles(id, title, unit_identifier, category), rental_shops(id, name, address_line, city, phone), booking_status_history(*), payments(*)"
+    )
+    .eq("id", bookingId)
+    .eq("customer_id", ctx.userId)
+    .maybeSingle<BookingDetail>();
+
+  if (!booking) {
+    notFound();
+  }
+
+  const canCancel = booking.status === "pending" || booking.status === "confirmed";
+  const payment = booking.payments?.[0];
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            Booking {booking.booking_reference}
+          </h1>
+          <p className="text-sm text-muted">
+            {booking.vehicles?.title} ({booking.vehicles?.unit_identifier})
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Link href="/dashboard/bookings">
+            <Button variant="outline" size="sm">
+              Back to Bookings
+            </Button>
+          </Link>
+          {canCancel && <CancelBookingButton bookingId={booking.id} />}
+        </div>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Rental &amp; Fulfillment</CardTitle>
+            <CardDescription>Status: {booking.status.toUpperCase()}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2 text-sm text-muted">
+            <p>Pickup: {new Date(booking.start_time).toLocaleString()}</p>
+            <p>Return: {new Date(booking.end_time).toLocaleString()}</p>
+            <p>Method: {booking.fulfillment_type}</p>
+            {booking.fulfillment_type === "delivery" ? (
+              <p>Delivery Address: {booking.delivery_address}</p>
+            ) : (
+              <p>
+                Shop: {booking.rental_shops?.name}, {booking.rental_shops?.address_line},{" "}
+                {booking.rental_shops?.city} ({booking.rental_shops?.phone})
+              </p>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Price &amp; Payment</CardTitle>
+            <CardDescription>
+              Payment Status: <Badge variant="info">{payment?.status ?? "unpaid"}</Badge>
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2 text-sm text-muted">
+            <p>Base Charge: {formatCurrency(booking.base_amount, booking.currency)}</p>
+            <p>Delivery Fee: {formatCurrency(booking.delivery_fee, booking.currency)}</p>
+            <p className="text-base font-bold text-foreground">
+              Total: {formatCurrency(booking.total_amount, booking.currency)}
+            </p>
+            <p className="text-xs">Method: {payment?.payment_method ?? "pay_at_pickup"}</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Status Timeline</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ul className="space-y-3">
+            {(booking.booking_status_history ?? [])
+              .sort((a, b) => a.created_at.localeCompare(b.created_at))
+              .map((event) => (
+                <li key={event.id} className="flex items-start justify-between gap-4 border-l-2 border-primary pl-3 text-xs">
+                  <div>
+                    <p className="font-semibold text-foreground">{event.to_status.toUpperCase()}</p>
+                    {event.note && <p className="text-muted">{event.note}</p>}
+                  </div>
+                  <span className="shrink-0 text-muted">
+                    {new Date(event.created_at).toLocaleString()}
+                  </span>
+                </li>
+              ))}
+          </ul>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

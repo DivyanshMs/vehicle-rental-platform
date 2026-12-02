@@ -17,17 +17,15 @@ export default function HomePage() {
           radius), compare individual vehicles, and choose shop pickup or delivery.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
+          <Link href="/search">
+            <Button size="lg">Search Nearby Vehicles</Button>
+          </Link>
           <Link href="/dashboard/bookings">
-            <Button size="lg">Customer Portal</Button>
+            <Button variant="outline" size="lg">Customer Portal</Button>
           </Link>
           <Link href="/provider">
             <Button variant="outline" size="lg">
               Provider Portal
-            </Button>
-          </Link>
-          <Link href="/admin">
-            <Button variant="ghost" size="lg">
-              Admin Console
             </Button>
           </Link>
         </div>

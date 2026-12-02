@@ -86,6 +86,28 @@ export interface VehicleRow {
   updated_at: string;
 }
 
+export interface VehicleImageRow {
+  id: string;
+  vehicle_id: string;
+  provider_id: string;
+  storage_path: string;
+  public_url: string;
+  display_order: number;
+  is_primary: boolean;
+  created_at: string;
+}
+
+export interface VehicleBlockRow {
+  id: string;
+  vehicle_id: string;
+  provider_id: string;
+  start_time: string;
+  end_time: string;
+  reason: string | null;
+  created_by: string;
+  created_at: string;
+}
+
 export interface BookingRow {
   id: string;
   booking_reference: string;

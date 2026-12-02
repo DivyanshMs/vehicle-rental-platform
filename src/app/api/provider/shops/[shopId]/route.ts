@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireApiAuth } from "@/lib/auth/session";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { validateShopPayload } from "@/lib/validation/shop";
 import type { RentalShopRow } from "@/types/database";
@@ -110,4 +111,97 @@ export async function PATCH(
   }
 
   return NextResponse.json({ shop: data });
+}
+
+/**
+ * DELETE /api/provider/shops/[shopId]
+ * Deletes a rental shop (by owning provider or admin) only when 0 bookings exist,
+ * cleaning up any associated vehicle-images storage objects.
+ */
+export async function DELETE(
+  _request: Request,
+  { params }: { params: Promise<{ shopId: string }> }
+) {
+  const auth = await requireApiAuth("customer");
+  if (!auth.ok) return auth.response;
+
+  const isAdmin = auth.ctx.profile.role === "admin";
+  if (!isAdmin && (!auth.ctx.provider || auth.ctx.provider.verification_status !== "approved" || auth.ctx.provider.is_suspended)) {
+    return NextResponse.json(
+      { error: { code: "FORBIDDEN", message: "Approved provider or administrator access required." } },
+      { status: 403 }
+    );
+  }
+
+  const { shopId } = await params;
+  const db = isAdmin ? createSupabaseAdminClient() : await createSupabaseServerClient();
+
+  const { data: existingShop } = await db
+    .from("rental_shops")
+    .select("id, provider_id")
+    .eq("id", shopId)
+    .maybeSingle<Pick<RentalShopRow, "id" | "provider_id">>();
+
+  if (!existingShop) {
+    return NextResponse.json({ error: { code: "NOT_FOUND", message: "Shop not found." } }, { status: 404 });
+  }
+
+  if (!isAdmin && existingShop.provider_id !== auth.ctx.provider!.id) {
+    return NextResponse.json({ error: { code: "NOT_FOUND", message: "Shop not found." } }, { status: 404 });
+  }
+
+  const { count: bookingCount } = await db
+    .from("bookings")
+    .select("id", { count: "exact", head: true })
+    .eq("shop_id", shopId);
+
+  if ((bookingCount ?? 0) > 0) {
+    return NextResponse.json(
+      {
+        error: {
+          code: "SHOP_HAS_BOOKINGS",
+          message: "Cannot delete a shop with existing or historical bookings. Deactivate it instead.",
+        },
+      },
+      { status: 409 }
+    );
+  }
+
+  // Collect all vehicle image paths under this shop before deleting vehicles and shop
+  const { data: shopVehicles } = await db
+    .from("vehicles")
+    .select("id")
+    .eq("shop_id", shopId)
+    .returns<Array<{ id: string }>>();
+
+  const vehicleIds = (shopVehicles ?? []).map((v) => v.id);
+  let storagePaths: string[] = [];
+
+  if (vehicleIds.length > 0) {
+    const { data: images } = await db
+      .from("vehicle_images")
+      .select("storage_path")
+      .in("vehicle_id", vehicleIds)
+      .returns<Array<{ storage_path: string }>>();
+    storagePaths = (images ?? []).map((i) => i.storage_path).filter(Boolean);
+
+    const { error: vehDelError } = await db.from("vehicles").delete().eq("shop_id", shopId);
+    if (vehDelError) {
+      return NextResponse.json({ error: { code: "DB_ERROR", message: vehDelError.message } }, { status: 400 });
+    }
+  }
+
+  const { error: shopDelError } = await db.from("rental_shops").delete().eq("id", shopId);
+  if (shopDelError) {
+    return NextResponse.json({ error: { code: "DB_ERROR", message: shopDelError.message } }, { status: 400 });
+  }
+
+  if (storagePaths.length > 0) {
+    const { error: storageError } = await db.storage.from("vehicle-images").remove(storagePaths);
+    if (storageError) {
+      console.warn("Shop deleted, but failed to clean up vehicle images:", storageError.message);
+    }
+  }
+
+  return NextResponse.json({ ok: true });
 }
