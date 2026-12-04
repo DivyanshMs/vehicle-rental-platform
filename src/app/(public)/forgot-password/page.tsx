@@ -16,11 +16,16 @@ export default function ForgotPasswordPage() {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setError(null);
-    setIsLoading(true);
+    const trimmedEmail = email.trim().toLowerCase();
+    if (!trimmedEmail || !trimmedEmail.includes("@")) {
+      setError("Please enter a valid email address.");
+      return;
+    }
 
+    setIsLoading(true);
     try {
       const supabase = createSupabaseBrowserClient();
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(trimmedEmail, {
         redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
       });
 
@@ -45,8 +50,8 @@ export default function ForgotPasswordPage() {
         <CardContent>
           {sent ? (
             <div className="space-y-4">
-              <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">
-                If an account exists for {email}, a recovery link has been sent.
+              <p role="status" className="rounded-[6px] bg-success-container p-3 text-sm text-on-success-container">
+                If an account exists for <span className="font-semibold">{email}</span>, a recovery link has been sent.
               </p>
               <Link href="/login">
                 <Button variant="outline" className="w-full">
@@ -55,23 +60,29 @@ export default function ForgotPasswordPage() {
               </Link>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
               <Input
                 label="Email"
                 type="email"
                 required
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
               />
               {error && (
-                <p role="alert" className="rounded-lg bg-red-50 p-3 text-xs text-danger">
+                <p role="alert" className="rounded-[6px] bg-danger-container p-3 text-xs text-on-danger-container">
                   {error}
                 </p>
               )}
               <Button type="submit" className="w-full" isLoading={isLoading}>
                 Send Reset Link
               </Button>
+              <div className="border-t border-border pt-3 text-center text-xs text-muted">
+                <Link href="/login" className="hover:text-foreground hover:underline">
+                  Back to Sign In
+                </Link>
+              </div>
             </form>
           )}
         </CardContent>
