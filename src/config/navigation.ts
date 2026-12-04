@@ -29,4 +29,6 @@ export const adminNavItems: NavItem[] = [
   { label: "Bookings", href: "/admin/bookings" },
   { label: "Payments", href: "/admin/payments" },
   { label: "Complaints", href: "/admin/complaints" },
+  { label: "Settings", href: "/admin/settings" },
+  { label: "Activity", href: "/admin/activity" },
 ];

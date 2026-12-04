@@ -3,18 +3,21 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatDateTime } from "@/lib/format";
 
 export function VehicleAvailabilityChecker({
   vehicleId,
   deliveryEnabled,
   currentlyBookedUntil,
+  dailyRate,
+  currency = "INR",
 }: {
   vehicleId: string;
   deliveryEnabled: boolean;
   currentlyBookedUntil?: string | null;
+  dailyRate?: number;
+  currency?: string;
 }) {
   const router = useRouter();
   const [startTime, setStartTime] = useState("");
@@ -22,7 +25,6 @@ export function VehicleAvailabilityChecker({
   const [fulfillmentType, setFulfillmentType] = useState<"pickup" | "delivery">("pickup");
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [isBooking, setIsBooking] = useState(false);
   const [result, setResult] = useState<{
     available: boolean;
     reason?: string;
@@ -61,65 +63,50 @@ export function VehicleAvailabilityChecker({
     }
   }
 
-  async function handleBook() {
-    setError(null);
-    setIsBooking(true);
-
-    try {
-      const res = await fetch("/api/bookings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          vehicle_id: vehicleId,
-          start_time: new Date(startTime).toISOString(),
-          end_time: new Date(endTime).toISOString(),
-          fulfillment_type: fulfillmentType,
-          delivery_address: fulfillmentType === "delivery" ? deliveryAddress : null,
-        }),
-      });
-
-      if (res.status === 401) {
-        router.push(`/login?next=${encodeURIComponent(`/vehicles/${vehicleId}`)}`);
-        return;
-      }
-
-      const data = (await res.json()) as {
-        booking?: { id: string };
-        error?: { code?: string; message?: string };
-      };
-
-      if (!res.ok || !data.booking) {
-        setError(data.error?.message ?? "Could not complete booking.");
-        return;
-      }
-
-      router.push(`/dashboard/bookings/${data.booking.id}`);
-      router.refresh();
-    } finally {
-      setIsBooking(false);
+  function handleProceedToCheckout() {
+    const params = new URLSearchParams({
+      start: new Date(startTime).toISOString(),
+      end: new Date(endTime).toISOString(),
+      fulfillment: fulfillmentType,
+    });
+    if (fulfillmentType === "delivery" && deliveryAddress.trim()) {
+      params.set("address", deliveryAddress.trim());
     }
+    router.push(`/vehicles/${vehicleId}/checkout?${params.toString()}`);
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Book This Vehicle</CardTitle>
-        <CardDescription>
+    <div className="rounded-lg border border-border bg-surface">
+      <div className="border-b border-border p-5">
+        {dailyRate !== undefined ? (
+          <div className="flex items-baseline justify-between gap-2">
+            <div>
+              <span className="text-2xl font-semibold tabular-nums text-foreground">
+                {formatCurrency(dailyRate, currency)}
+              </span>
+              <span className="text-xs text-muted"> / day</span>
+            </div>
+            <span className="text-xs font-medium text-muted">Live availability</span>
+          </div>
+        ) : (
+          <h2 className="text-lg font-semibold text-foreground">Book This Vehicle</h2>
+        )}
+        <p className="mt-1 text-xs text-muted">
           Select your pickup and return window to check live availability and reserve.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+        </p>
+      </div>
+
+      <div className="space-y-4 p-5">
         {currentlyBookedUntil && (
-          <p role="status" className="rounded-lg bg-amber-50 p-3 text-xs font-medium text-amber-800">
-            Currently booked until{" "}
-            {new Intl.DateTimeFormat("en-IN", {
-              dateStyle: "medium",
-              timeStyle: "short",
-              timeZone: "Asia/Kolkata",
-            }).format(new Date(currentlyBookedUntil))}{" "}
-            IST. You can only reserve non-overlapping dates after that time.
+          <p
+            role="status"
+            className="rounded-[6px] border border-warning/30 bg-warning-container p-3 text-xs font-medium text-on-warning-container"
+          >
+            Currently booked until {formatDateTime(currentlyBookedUntil)}. You can reserve
+            non-overlapping dates after that time.
           </p>
         )}
+
         <form onSubmit={handleCheck} className="space-y-3">
           <Input
             label="Pickup Date & Time"
@@ -142,7 +129,7 @@ export function VehicleAvailabilityChecker({
             }}
           />
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="fulfillment" className="text-sm font-medium text-foreground">
+            <label htmlFor="fulfillment" className="text-[13px] font-medium text-foreground">
               Fulfillment Method
             </label>
             <select
@@ -152,7 +139,7 @@ export function VehicleAvailabilityChecker({
                 setFulfillmentType(e.target.value as "pickup" | "delivery");
                 setResult(null);
               }}
-              className="h-10 rounded-lg border border-border bg-surface px-3 text-sm text-foreground"
+              className="h-10 rounded-[6px] border border-border bg-surface px-3 text-sm text-foreground transition-colors duration-[120ms] hover:border-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <option value="pickup">Shop Pickup</option>
               {deliveryEnabled && <option value="delivery">Customer Delivery</option>}
@@ -175,55 +162,73 @@ export function VehicleAvailabilityChecker({
         </form>
 
         {error && (
-          <p role="alert" className="rounded-lg bg-red-50 p-3 text-xs text-danger">
+          <p
+            role="alert"
+            className="rounded-[6px] border border-danger/30 bg-danger-container p-3 text-xs text-on-danger-container"
+          >
             {error}
           </p>
         )}
 
         {result && (
           <div
-            className={`space-y-3 rounded-lg p-3 text-sm ${
+            className={`space-y-3 rounded-[6px] border p-4 text-sm ${
               result.available
-                ? "bg-emerald-50 text-emerald-900"
-                : "bg-amber-50 text-amber-800"
+                ? "border-border bg-background text-foreground"
+                : "border-warning/30 bg-warning-container text-on-warning-container"
             }`}
           >
             {result.available && result.pricing ? (
               <>
-                <div className="space-y-1">
-                  <p className="font-semibold">Available for your selected dates</p>
-                  <p>Base Charge: {formatCurrency(result.pricing.base_amount, result.pricing.currency)}</p>
+                <div className="flex items-center gap-2 text-xs font-semibold text-success">
+                  <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
+                  Available for your selected dates
+                </div>
+                <div className="space-y-1.5 border-t border-border pt-3 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted">Base Charge</span>
+                    <span className="font-medium tabular-nums text-foreground">
+                      {formatCurrency(result.pricing.base_amount, result.pricing.currency)}
+                    </span>
+                  </div>
                   {result.pricing.delivery_fee > 0 && (
-                    <p>
-                      Delivery Fee:{" "}
-                      {formatCurrency(result.pricing.delivery_fee, result.pricing.currency)}
-                    </p>
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted">Delivery Fee</span>
+                      <span className="font-medium tabular-nums text-foreground">
+                        {formatCurrency(result.pricing.delivery_fee, result.pricing.currency)}
+                      </span>
+                    </div>
                   )}
-                  <p className="font-bold">
-                    Estimated Total:{" "}
-                    {formatCurrency(result.pricing.total_amount, result.pricing.currency)}
-                  </p>
-                  <p className="text-xs">
-                    Refundable Security Deposit (at handover):{" "}
-                    {formatCurrency(result.pricing.security_deposit, result.pricing.currency)}
-                  </p>
+                  <div className="flex items-center justify-between border-t border-border pt-2 text-sm font-semibold text-foreground">
+                    <span>Estimated Total</span>
+                    <span className="tabular-nums">
+                      {formatCurrency(result.pricing.total_amount, result.pricing.currency)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] text-muted">
+                    <span>Refundable Security Deposit (at handover)</span>
+                    <span className="tabular-nums">
+                      {formatCurrency(result.pricing.security_deposit, result.pricing.currency)}
+                    </span>
+                  </div>
                 </div>
                 <Button
                   type="button"
+                  variant="accent"
+                  size="lg"
                   className="w-full"
-                  isLoading={isBooking}
                   disabled={fulfillmentType === "delivery" && deliveryAddress.trim().length < 5}
-                  onClick={handleBook}
+                  onClick={handleProceedToCheckout}
                 >
-                  Confirm &amp; Create Booking
+                  Continue to Checkout
                 </Button>
               </>
             ) : (
-              <p className="font-medium">Unavailable ({result.reason ?? "CONFLICT"})</p>
+              <p className="text-xs font-semibold">Unavailable ({result.reason ?? "CONFLICT"})</p>
             )}
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

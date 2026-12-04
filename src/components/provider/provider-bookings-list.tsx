@@ -1,14 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import type { ProviderTransitionAction } from "@/lib/booking/state-machine";
+import { cn } from "@/lib/cn";
 import { formatCurrency, formatDateTime } from "@/lib/format";
 import type { BookingRow } from "@/types/database";
 
@@ -18,11 +18,13 @@ export type ProviderBookingItem = BookingRow & {
   profiles: { id: string; full_name: string; email: string; phone: string | null } | null;
 };
 
+type StatusTab = "all" | "pending" | "confirmed" | "active" | "completed" | "cancelled";
+
 const statusVariant = {
   pending: "warning",
-  confirmed: "info",
-  active: "success",
-  completed: "success",
+  confirmed: "success",
+  active: "accent",
+  completed: "default",
   cancelled_by_customer: "default",
   cancelled_by_provider: "danger",
   cancelled_by_admin: "danger",
@@ -30,12 +32,35 @@ const statusVariant = {
   expired: "default",
 } as const;
 
-export function ProviderBookingsList({ initialBookings }: { initialBookings: ProviderBookingItem[] }) {
+function matchesTab(status: BookingRow["status"], tab: StatusTab): boolean {
+  if (tab === "all") return true;
+  if (tab === "cancelled") {
+    return (
+      status === "cancelled_by_customer" ||
+      status === "cancelled_by_provider" ||
+      status === "cancelled_by_admin" ||
+      status === "no_show" ||
+      status === "expired"
+    );
+  }
+  return status === tab;
+}
+
+export function ProviderBookingsList({
+  initialBookings,
+  initialError = null,
+}: {
+  initialBookings: ProviderBookingItem[];
+  initialError?: string | null;
+}) {
   const router = useRouter();
   const [bookings, setBookings] = useState(initialBookings);
-  const [filter, setFilter] = useState<string>("all");
+  const [filter, setFilter] = useState<StatusTab>("all");
+  const [search, setSearch] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError);
   const [noteModal, setNoteModal] = useState<{
     bookingId: string;
     action: "reject" | "cancel";
@@ -43,8 +68,43 @@ export function ProviderBookingsList({ initialBookings }: { initialBookings: Pro
   } | null>(null);
   const [noteText, setNoteText] = useState("");
 
-  const visibleBookings =
-    filter === "all" ? bookings : bookings.filter((b) => b.status === filter);
+  const tabCounts = useMemo(() => {
+    const counts: Record<StatusTab, number> = {
+      all: bookings.length,
+      pending: 0,
+      confirmed: 0,
+      active: 0,
+      completed: 0,
+      cancelled: 0,
+    };
+    for (const b of bookings) {
+      if (b.status === "pending") counts.pending += 1;
+      else if (b.status === "confirmed") counts.confirmed += 1;
+      else if (b.status === "active") counts.active += 1;
+      else if (b.status === "completed") counts.completed += 1;
+      else counts.cancelled += 1;
+    }
+    return counts;
+  }, [bookings]);
+
+  const visibleBookings = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const fromMs = dateFrom ? Date.parse(`${dateFrom}T00:00:00Z`) : null;
+    const toMs = dateTo ? Date.parse(`${dateTo}T23:59:59Z`) : null;
+
+    return bookings.filter((b) => {
+      if (!matchesTab(b.status, filter)) return false;
+      if (q) {
+        const ref = b.booking_reference.toLowerCase();
+        const veh = (b.vehicles?.title ?? "").toLowerCase();
+        const cust = `${b.profiles?.full_name ?? ""} ${b.profiles?.email ?? ""}`.toLowerCase();
+        if (!ref.includes(q) && !veh.includes(q) && !cust.includes(q)) return false;
+      }
+      if (fromMs !== null && Date.parse(b.end_time) < fromMs) return false;
+      if (toMs !== null && Date.parse(b.start_time) > toMs) return false;
+      return true;
+    });
+  }, [bookings, filter, search, dateFrom, dateTo]);
 
   async function runTransition(bookingId: string, action: ProviderTransitionAction, note?: string) {
     setError(null);
@@ -77,23 +137,101 @@ export function ProviderBookingsList({ initialBookings }: { initialBookings: Pro
     }
   }
 
+  const tabs: Array<{ key: StatusTab; label: string }> = [
+    { key: "all", label: `All (${tabCounts.all})` },
+    { key: "pending", label: `Pending (${tabCounts.pending})` },
+    { key: "confirmed", label: `Confirmed (${tabCounts.confirmed})` },
+    { key: "active", label: `Active (${tabCounts.active})` },
+    { key: "completed", label: `Completed (${tabCounts.completed})` },
+    { key: "cancelled", label: `Cancelled (${tabCounts.cancelled})` },
+  ];
+
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
-        {(["all", "pending", "confirmed", "active", "completed"] as const).map((tab) => (
-          <Button
-            key={tab}
-            variant={filter === tab ? "primary" : "outline"}
-            size="sm"
-            onClick={() => setFilter(tab)}
+      {/* Status Tabs */}
+      <div
+        role="tablist"
+        aria-label="Booking status filters"
+        className="flex items-center gap-1.5 overflow-x-auto border-b border-border pb-3"
+      >
+        {tabs.map((tab) => {
+          const isActive = filter === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setFilter(tab.key)}
+              className={cn(
+                "whitespace-nowrap rounded-[6px] px-3 py-1.5 text-[13px] font-medium transition-colors duration-[120ms]",
+                isActive
+                  ? "bg-accent text-on-accent"
+                  : "border border-border bg-surface text-muted hover:bg-surface-low hover:text-foreground lg:border-transparent lg:bg-transparent"
+              )}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Search & Date Range Bar */}
+      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface p-3.5">
+        <div className="relative min-w-56 flex-1">
+          <svg
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            aria-hidden="true"
           >
-            {tab.charAt(0).toUpperCase() + tab.slice(1)}
-          </Button>
-        ))}
+            <circle cx="11" cy="11" r="7" />
+            <path strokeLinecap="round" d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by reference, vehicle, or customer..."
+            aria-label="Search bookings"
+            className="h-9 w-full rounded-[6px] border border-border bg-surface pl-9 pr-3 text-sm text-foreground placeholder:text-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          />
+        </div>
+
+        <div className="flex items-center gap-2 text-xs">
+          <label htmlFor="booking-date-from" className="font-medium text-muted">
+            From
+          </label>
+          <input
+            id="booking-date-from"
+            type="date"
+            value={dateFrom}
+            onChange={(e) => setDateFrom(e.target.value)}
+            className="h-9 rounded-[6px] border border-border bg-surface px-2.5 text-xs tabular-nums text-foreground"
+          />
+        </div>
+
+        <div className="flex items-center gap-2 text-xs">
+          <label htmlFor="booking-date-to" className="font-medium text-muted">
+            To
+          </label>
+          <input
+            id="booking-date-to"
+            type="date"
+            value={dateTo}
+            onChange={(e) => setDateTo(e.target.value)}
+            className="h-9 rounded-[6px] border border-border bg-surface px-2.5 text-xs tabular-nums text-foreground"
+          />
+        </div>
       </div>
 
       {error && (
-        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-danger">
+        <p
+          role="alert"
+          className="rounded-lg border border-danger/30 bg-danger-container p-3.5 text-sm text-on-danger-container"
+        >
           {error}
         </p>
       )}
@@ -101,109 +239,273 @@ export function ProviderBookingsList({ initialBookings }: { initialBookings: Pro
       {visibleBookings.length === 0 ? (
         <EmptyState
           title="No bookings found"
-          description="Incoming customer bookings for your shops will appear here."
+          description="Incoming customer bookings matching your selected filters will appear here."
+          action={
+            filter !== "all" || search || dateFrom || dateTo ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setFilter("all");
+                  setSearch("");
+                  setDateFrom("");
+                  setDateTo("");
+                }}
+              >
+                Reset filters
+              </Button>
+            ) : undefined
+          }
         />
       ) : (
-        <div className="space-y-4">
-          {visibleBookings.map((b) => (
-            <Card key={b.id}>
-              <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <CardTitle>
-                    {b.booking_reference} · {b.vehicles?.title} ({b.vehicles?.unit_identifier})
-                  </CardTitle>
-                  <CardDescription>
-                    Shop: {b.rental_shops?.name ?? "Rental Shop"} · Customer:{" "}
-                    {b.profiles?.full_name || b.profiles?.email || "Customer"}
-                    {b.profiles?.phone ? ` (${b.profiles.phone})` : ""}
-                  </CardDescription>
+        <>
+          {/* Desktop Data Table */}
+          <section className="hidden overflow-hidden rounded-lg border border-border bg-surface lg:block">
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-border bg-surface-low text-xs font-medium text-muted">
+                    <th className="px-4 py-3">Reference</th>
+                    <th className="px-3 py-3">Vehicle</th>
+                    <th className="px-3 py-3">Customer</th>
+                    <th className="px-3 py-3">Rental Window</th>
+                    <th className="px-3 py-3">Fulfillment</th>
+                    <th className="px-3 py-3 text-right">Total</th>
+                    <th className="px-3 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {visibleBookings.map((b) => (
+                    <tr
+                      key={b.id}
+                      className="transition-colors duration-[120ms] hover:bg-surface-low/60"
+                    >
+                      <td className="whitespace-nowrap px-4 py-3 text-[13px] font-semibold tabular-nums text-foreground">
+                        {b.booking_reference}
+                      </td>
+                      <td className="px-3 py-3">
+                        <p className="text-[13px] font-medium text-foreground">
+                          {b.vehicles?.title ?? "Vehicle"}
+                        </p>
+                        <p className="text-xs text-muted">
+                          {b.rental_shops?.name ?? "Shop"} · {b.vehicles?.unit_identifier}
+                        </p>
+                      </td>
+                      <td className="px-3 py-3">
+                        <p className="text-[13px] font-medium text-foreground">
+                          {b.profiles?.full_name || b.profiles?.email || "Customer"}
+                        </p>
+                        {b.profiles?.phone && (
+                          <p className="text-xs tabular-nums text-muted">{b.profiles.phone}</p>
+                        )}
+                      </td>
+                      <td className="px-3 py-3 text-xs tabular-nums text-muted">
+                        <p className="text-foreground">{formatDateTime(b.start_time)}</p>
+                        <p>→ {formatDateTime(b.end_time)}</p>
+                      </td>
+                      <td className="px-3 py-3 text-xs capitalize text-muted">
+                        <p className="font-medium text-foreground">{b.fulfillment_type}</p>
+                        {b.fulfillment_type === "delivery" && b.delivery_address && (
+                          <p className="max-w-[180px] truncate" title={b.delivery_address}>
+                            {b.delivery_address}
+                          </p>
+                        )}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-3 text-right text-[13px] font-semibold tabular-nums text-foreground">
+                        {formatCurrency(b.total_amount, b.currency)}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-3">
+                        <Badge variant={statusVariant[b.status]}>{b.status.toUpperCase()}</Badge>
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3 text-right">
+                        <div className="inline-flex items-center gap-1.5">
+                          {b.status === "pending" && (
+                            <>
+                              <Button
+                                variant="accent"
+                                size="sm"
+                                isLoading={busyId === b.id}
+                                onClick={() => runTransition(b.id, "confirm")}
+                              >
+                                Accept
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() =>
+                                  setNoteModal({
+                                    bookingId: b.id,
+                                    action: "reject",
+                                    reference: b.booking_reference,
+                                  })
+                                }
+                              >
+                                Reject
+                              </Button>
+                            </>
+                          )}
+                          {b.status === "confirmed" && (
+                            <>
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                isLoading={busyId === b.id}
+                                onClick={() => runTransition(b.id, "start")}
+                              >
+                                Start
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                isLoading={busyId === b.id}
+                                onClick={() => runTransition(b.id, "no_show")}
+                              >
+                                No-Show
+                              </Button>
+                              <Button
+                                variant="danger"
+                                size="sm"
+                                onClick={() =>
+                                  setNoteModal({
+                                    bookingId: b.id,
+                                    action: "cancel",
+                                    reference: b.booking_reference,
+                                  })
+                                }
+                              >
+                                Cancel
+                              </Button>
+                            </>
+                          )}
+                          {b.status === "active" && (
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              isLoading={busyId === b.id}
+                              onClick={() => runTransition(b.id, "complete")}
+                            >
+                              Complete
+                            </Button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* Mobile Booking Cards */}
+          <section className="space-y-3 lg:hidden">
+            {visibleBookings.map((b) => (
+              <article
+                key={b.id}
+                className="space-y-3 rounded-lg border border-border bg-surface p-4"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[13px] font-semibold tabular-nums text-foreground">
+                    {b.booking_reference}
+                  </span>
+                  <Badge variant={statusVariant[b.status]}>{b.status.toUpperCase()}</Badge>
                 </div>
-                <Badge variant={statusVariant[b.status]}>{b.status.toUpperCase()}</Badge>
-              </CardHeader>
-              <CardContent className="space-y-3 text-sm text-muted">
-                <div className="grid gap-1 text-xs sm:grid-cols-2">
-                  <p>
-                    Window: {formatDateTime(b.start_time)} → {formatDateTime(b.end_time)}
+
+                <div>
+                  <h2 className="text-base font-semibold text-foreground">
+                    {b.vehicles?.title ?? "Vehicle"} ({b.vehicles?.unit_identifier})
+                  </h2>
+                  <p className="mt-0.5 text-xs text-muted">
+                    {b.profiles?.full_name || b.profiles?.email || "Customer"}
+                    {b.profiles?.phone ? ` (${b.profiles.phone})` : ""} · {b.fulfillment_type}
                   </p>
-                  <p>
-                    Total: {formatCurrency(b.total_amount, b.currency)} · {b.fulfillment_type}
+                  <p className="mt-1 text-xs tabular-nums text-foreground">
+                    {formatDateTime(b.start_time)} → {formatDateTime(b.end_time)}
                   </p>
-                  {b.fulfillment_type === "delivery" && (
-                    <p className="sm:col-span-2">Delivery Address: {b.delivery_address}</p>
+                  {b.fulfillment_type === "delivery" && b.delivery_address && (
+                    <p className="mt-1 text-xs text-muted">Delivery: {b.delivery_address}</p>
                   )}
                 </div>
 
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {b.status === "pending" && (
-                    <>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5">
+                  <span className="text-sm font-semibold tabular-nums text-foreground">
+                    {formatCurrency(b.total_amount, b.currency)}
+                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {b.status === "pending" && (
+                      <>
+                        <Button
+                          variant="accent"
+                          size="sm"
+                          isLoading={busyId === b.id}
+                          onClick={() => runTransition(b.id, "confirm")}
+                        >
+                          Accept Booking
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            setNoteModal({
+                              bookingId: b.id,
+                              action: "reject",
+                              reference: b.booking_reference,
+                            })
+                          }
+                        >
+                          Reject
+                        </Button>
+                      </>
+                    )}
+                    {b.status === "confirmed" && (
+                      <>
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          isLoading={busyId === b.id}
+                          onClick={() => runTransition(b.id, "start")}
+                        >
+                          Handover / Start
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          isLoading={busyId === b.id}
+                          onClick={() => runTransition(b.id, "no_show")}
+                        >
+                          No-Show
+                        </Button>
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          onClick={() =>
+                            setNoteModal({
+                              bookingId: b.id,
+                              action: "cancel",
+                              reference: b.booking_reference,
+                            })
+                          }
+                        >
+                          Cancel
+                        </Button>
+                      </>
+                    )}
+                    {b.status === "active" && (
                       <Button
+                        variant="primary"
                         size="sm"
                         isLoading={busyId === b.id}
-                        onClick={() => runTransition(b.id, "confirm")}
+                        onClick={() => runTransition(b.id, "complete")}
                       >
-                        Accept Booking
+                        Mark Returned &amp; Complete
                       </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          setNoteModal({
-                            bookingId: b.id,
-                            action: "reject",
-                            reference: b.booking_reference,
-                          })
-                        }
-                      >
-                        Reject
-                      </Button>
-                    </>
-                  )}
-                  {b.status === "confirmed" && (
-                    <>
-                      <Button
-                        size="sm"
-                        isLoading={busyId === b.id}
-                        onClick={() => runTransition(b.id, "start")}
-                      >
-                        Handover / Start Rental
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        isLoading={busyId === b.id}
-                        onClick={() => runTransition(b.id, "no_show")}
-                      >
-                        Mark No-Show
-                      </Button>
-                      <Button
-                        variant="danger"
-                        size="sm"
-                        onClick={() =>
-                          setNoteModal({
-                            bookingId: b.id,
-                            action: "cancel",
-                            reference: b.booking_reference,
-                          })
-                        }
-                      >
-                        Cancel
-                      </Button>
-                    </>
-                  )}
-                  {b.status === "active" && (
-                    <Button
-                      size="sm"
-                      isLoading={busyId === b.id}
-                      onClick={() => runTransition(b.id, "complete")}
-                    >
-                      Mark Returned &amp; Complete
-                    </Button>
-                  )}
+                    )}
+                  </div>
                 </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+              </article>
+            ))}
+          </section>
+        </>
       )}
 
       <Dialog

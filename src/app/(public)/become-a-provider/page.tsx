@@ -4,14 +4,23 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { DocumentUploader } from "@/components/provider/document-uploader";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/cn";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+
+const WIZARD_STEPS = [
+  { id: 1, label: "Introduction" },
+  { id: 2, label: "Account & Contact" },
+  { id: 3, label: "Business Details" },
+  { id: 4, label: "Documents & Submit" },
+] as const;
 
 export default function BecomeProviderPage() {
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [step, setStep] = useState<number>(1);
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -34,6 +43,23 @@ export default function BecomeProviderPage() {
       setIsAuthenticated(Boolean(data.user));
     });
   }, []);
+
+  function handleNextStep(targetStep: number) {
+    setError(null);
+    if (step === 2 && isAuthenticated === false) {
+      if (!fullName.trim() || !email.trim() || password.length < 8) {
+        setError("Please enter your full name, account email, and a password (min 8 chars).");
+        return;
+      }
+    }
+    if (step === 3 && targetStep > 3) {
+      if (!businessName.trim() || !businessEmail.trim() || !businessPhone.trim()) {
+        setError("Please fill in your business name, business email, and business phone.");
+        return;
+      }
+    }
+    setStep(targetStep);
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -94,109 +120,280 @@ export default function BecomeProviderPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Register as a Rental Provider</CardTitle>
-          <CardDescription>
-            Submit your business application. All new provider applications start in pending
-            verification status and require administrator approval before going live.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {isAuthenticated === false && (
-              <div className="space-y-4 rounded-lg border border-border bg-surface-muted/40 p-4">
-                <h2 className="text-sm font-semibold text-foreground">Account Credentials</h2>
-                <Input
-                  label="Full Name"
-                  required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                />
-                <Input
-                  label="Account Email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-                <Input
-                  label="Password"
-                  type="password"
-                  required
-                  minLength={8}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-6 lg:py-10">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+        {/* Left Step Indicator Rail (4 cols on desktop) */}
+        <aside className="rounded-lg border border-border bg-surface p-5 lg:col-span-4">
+          <h2 className="mb-4 text-[13px] font-medium text-muted">Application steps</h2>
+          <ol className="flex flex-col gap-1" aria-label="Application progress">
+            {WIZARD_STEPS.map((item) => {
+              const isActive = step === item.id;
+              const isCompleted = step > item.id;
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => handleNextStep(item.id)}
+                    className={cn(
+                      "flex w-full items-center gap-3 rounded-[6px] px-3 py-2.5 text-left text-[13px] font-medium transition-colors duration-[120ms]",
+                      isActive
+                        ? "bg-surface-low text-foreground"
+                        : "text-muted hover:bg-surface-low hover:text-foreground"
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] text-xs font-semibold tabular-nums",
+                        isActive
+                          ? "bg-accent text-on-accent"
+                          : isCompleted
+                            ? "bg-primary text-primary-foreground"
+                            : "border border-border text-muted"
+                      )}
+                    >
+                      {item.id}
+                    </span>
+                    <span>{item.label}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+
+          <div className="mt-5 border-t border-border pt-4 text-xs text-muted">
+            Already submitted an application?{" "}
+            <Link href="/provider/application" className="font-medium text-foreground underline">
+              Check status
+            </Link>
+          </div>
+        </aside>
+
+        {/* Right Active Step Form Container (8 cols on desktop) */}
+        <section className="rounded-lg border border-border bg-surface p-6 sm:p-8 lg:col-span-8">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {step === 1 && (
+              <div className="space-y-5">
+                <div className="space-y-2">
+                  <Badge variant="accent">Provider onboarding</Badge>
+                  <h1 className="text-2xl font-semibold tracking-[-0.3px] text-foreground sm:text-[32px] sm:leading-[38px]">
+                    List your rental shop on RentLocal
+                  </h1>
+                  <p className="text-sm text-muted">
+                    Connect your local fleet with customers nearby. All new provider applications
+                    start in pending verification status and require administrator approval before
+                    shops go live.
+                  </p>
+                </div>
+
+                <div className="space-y-2 rounded-[6px] border border-border bg-background p-4 text-xs text-muted">
+                  <p className="font-semibold text-foreground">Basic requirements:</p>
+                  <p>• Registered local vehicle rental business</p>
+                  <p>• Business registration or tax identification details</p>
+                  <p>• Private verification documents for admin review</p>
+                </div>
+
+                <div className="flex justify-end">
+                  <Button
+                    type="button"
+                    variant="primary"
+                    onClick={() => handleNextStep(isAuthenticated ? 3 : 2)}
+                  >
+                    Start application
+                  </Button>
+                </div>
               </div>
             )}
 
-            <div className="space-y-4">
-              <h2 className="text-sm font-semibold text-foreground">Business Details</h2>
-              <Input
-                label="Business Name"
-                required
-                value={businessName}
-                onChange={(e) => setBusinessName(e.target.value)}
-                placeholder="Metro City Rentals"
-              />
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Input
-                  label="Business Email"
-                  type="email"
-                  required
-                  value={businessEmail}
-                  onChange={(e) => setBusinessEmail(e.target.value)}
-                />
-                <Input
-                  label="Business Phone"
-                  type="tel"
-                  required
-                  value={businessPhone}
-                  onChange={(e) => setBusinessPhone(e.target.value)}
-                />
+            {step === 2 && (
+              <div className="space-y-5">
+                <div>
+                  <h1 className="text-xl font-semibold tracking-[-0.2px] text-foreground sm:text-2xl">
+                    Account &amp; owner credentials
+                  </h1>
+                  <p className="mt-1 text-sm text-muted">
+                    {isAuthenticated
+                      ? "You are signed in. Your provider application will be linked to your current account."
+                      : "Create your login credentials to manage your provider portal."}
+                  </p>
+                </div>
+
+                {isAuthenticated === false ? (
+                  <div className="space-y-4">
+                    <Input
+                      label="Full Name"
+                      required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="Alex Rivera"
+                    />
+                    <Input
+                      label="Account Email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="owner@cityrentals.com"
+                    />
+                    <Input
+                      label="Password"
+                      type="password"
+                      required
+                      minLength={8}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      helperText="Minimum 8 characters."
+                    />
+                  </div>
+                ) : (
+                  <div className="rounded-[6px] border border-border bg-background p-4 text-sm text-foreground">
+                    Signed in and ready to proceed to business details.
+                  </div>
+                )}
+
+                <div className="flex justify-between gap-3 pt-2">
+                  <Button type="button" variant="outline" onClick={() => setStep(1)}>
+                    Back
+                  </Button>
+                  <Button type="button" variant="primary" onClick={() => handleNextStep(3)}>
+                    Continue
+                  </Button>
+                </div>
               </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Input
-                  label="Registration Number (Optional)"
-                  value={registrationNumber}
-                  onChange={(e) => setRegistrationNumber(e.target.value)}
-                />
-                <Input
-                  label="Tax ID (Optional)"
-                  value={taxId}
-                  onChange={(e) => setTaxId(e.target.value)}
-                />
+            )}
+
+            {step === 3 && (
+              <div className="space-y-5">
+                <div>
+                  <h1 className="text-xl font-semibold tracking-[-0.2px] text-foreground sm:text-2xl">
+                    Business information
+                  </h1>
+                  <p className="mt-1 text-sm text-muted">
+                    Provide your official rental business details for verification.
+                  </p>
+                </div>
+
+                <div className="space-y-4">
+                  <Input
+                    label="Business Name"
+                    required
+                    value={businessName}
+                    onChange={(e) => setBusinessName(e.target.value)}
+                    placeholder="Metro City Rentals"
+                  />
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Input
+                      label="Business Email"
+                      type="email"
+                      required
+                      value={businessEmail}
+                      onChange={(e) => setBusinessEmail(e.target.value)}
+                      placeholder="ops@metrorentals.com"
+                    />
+                    <Input
+                      label="Business Phone"
+                      type="tel"
+                      required
+                      value={businessPhone}
+                      onChange={(e) => setBusinessPhone(e.target.value)}
+                      placeholder="+91 98765 43210"
+                    />
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Input
+                      label="Registration Number (Optional)"
+                      value={registrationNumber}
+                      onChange={(e) => setRegistrationNumber(e.target.value)}
+                    />
+                    <Input
+                      label="Tax ID (Optional)"
+                      value={taxId}
+                      onChange={(e) => setTaxId(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-between gap-3 pt-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setStep(isAuthenticated ? 1 : 2)}
+                  >
+                    Back
+                  </Button>
+                  <Button type="button" variant="primary" onClick={() => handleNextStep(4)}>
+                    Continue
+                  </Button>
+                </div>
               </div>
-              {isAuthenticated && (
-                <DocumentUploader paths={documentPaths} onChange={setDocumentPaths} />
-              )}
-            </div>
+            )}
+
+            {step === 4 && (
+              <div className="space-y-5">
+                <div>
+                  <h1 className="text-xl font-semibold tracking-[-0.2px] text-foreground sm:text-2xl">
+                    Documents &amp; review
+                  </h1>
+                  <p className="mt-1 text-sm text-muted">
+                    Upload verification documents (stored privately) and submit your application.
+                  </p>
+                </div>
+
+                {isAuthenticated ? (
+                  <DocumentUploader paths={documentPaths} onChange={setDocumentPaths} />
+                ) : (
+                  <div className="rounded-[6px] border border-border bg-background p-4 text-xs text-muted">
+                    You can upload private verification documents immediately after creating your
+                    account on the next screen.
+                  </div>
+                )}
+
+                <dl className="divide-y divide-border rounded-[6px] border border-border bg-background text-xs">
+                  <div className="flex items-center justify-between p-3">
+                    <dt className="text-muted">Business Name</dt>
+                    <dd className="font-medium text-foreground">{businessName || "—"}</dd>
+                  </div>
+                  <div className="flex items-center justify-between p-3">
+                    <dt className="text-muted">Business Email</dt>
+                    <dd className="font-medium text-foreground">{businessEmail || "—"}</dd>
+                  </div>
+                  <div className="flex items-center justify-between p-3">
+                    <dt className="text-muted">Business Phone</dt>
+                    <dd className="font-medium tabular-nums text-foreground">
+                      {businessPhone || "—"}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div className="flex justify-between gap-3 pt-2">
+                  <Button type="button" variant="outline" onClick={() => setStep(3)}>
+                    Back
+                  </Button>
+                  <Button type="submit" variant="accent" isLoading={isLoading}>
+                    Submit Provider Application
+                  </Button>
+                </div>
+              </div>
+            )}
 
             {error && (
-              <p role="alert" className="rounded-lg bg-red-50 p-3 text-xs text-danger">
+              <p
+                role="alert"
+                className="rounded-[6px] border border-danger/30 bg-danger-container p-3 text-xs text-on-danger-container"
+              >
                 {error}
               </p>
             )}
             {infoMessage && (
-              <p role="status" className="rounded-lg bg-emerald-50 p-3 text-xs text-emerald-700">
+              <p
+                role="status"
+                className="rounded-[6px] border border-success/30 bg-success-container p-3 text-xs text-on-success-container"
+              >
                 {infoMessage}
               </p>
             )}
-
-            <Button type="submit" className="w-full" isLoading={isLoading}>
-              Submit Provider Application
-            </Button>
           </form>
-          <p className="mt-4 text-center text-xs text-muted">
-            Already submitted an application?{" "}
-            <Link href="/provider/application" className="hover:text-foreground hover:underline">
-              Check application status
-            </Link>
-          </p>
-        </CardContent>
-      </Card>
+        </section>
+      </div>
     </div>
   );
 }

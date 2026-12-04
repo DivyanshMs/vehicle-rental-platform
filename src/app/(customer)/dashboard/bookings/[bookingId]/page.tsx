@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CancelBookingButton } from "@/components/customer/cancel-booking-button";
+import { RazorpayPayButton } from "@/components/customer/razorpay-pay-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -48,6 +49,12 @@ export default async function CustomerBookingDetailPage({
 
   const canCancel = booking.status === "pending" || booking.status === "confirmed";
   const payment = booking.payments?.[0];
+  const canPayOnline =
+    booking.status === "pending" &&
+    (!payment ||
+      payment.status === "unpaid" ||
+      payment.status === "initiated" ||
+      payment.status === "failed");
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -60,12 +67,13 @@ export default async function CustomerBookingDetailPage({
             {booking.vehicles?.title} ({booking.vehicles?.unit_identifier})
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Link href="/dashboard/bookings">
             <Button variant="outline" size="sm">
               Back to Bookings
             </Button>
           </Link>
+          {canPayOnline && <RazorpayPayButton bookingId={booking.id} size="sm" />}
           {canCancel && <CancelBookingButton bookingId={booking.id} />}
         </div>
       </div>
@@ -81,7 +89,35 @@ export default async function CustomerBookingDetailPage({
             <p>Return: {formatDateTime(booking.end_time)}</p>
             <p>Method: {booking.fulfillment_type}</p>
             {booking.fulfillment_type === "delivery" ? (
-              <p>Delivery Address: {booking.delivery_address}</p>
+              <div className="space-y-1.5 pt-1">
+                <p>Delivery Address: {booking.delivery_address}</p>
+                <div className="flex items-center gap-2">
+                  <span>Delivery Status:</span>
+                  <Badge
+                    variant={
+                      booking.status === "active"
+                        ? "success"
+                        : booking.status === "confirmed"
+                        ? "info"
+                        : booking.status === "pending"
+                        ? "warning"
+                        : booking.status === "completed"
+                        ? "default"
+                        : "danger"
+                    }
+                  >
+                    {booking.status === "pending"
+                      ? "Awaiting shop confirmation"
+                      : booking.status === "confirmed"
+                      ? "Scheduled for delivery"
+                      : booking.status === "active"
+                      ? "Delivered · Rental active"
+                      : booking.status === "completed"
+                      ? "Delivery & rental completed"
+                      : "Delivery cancelled"}
+                  </Badge>
+                </div>
+              </div>
             ) : (
               <p>
                 Shop: {booking.rental_shops?.name}, {booking.rental_shops?.address_line},{" "}
@@ -99,12 +135,26 @@ export default async function CustomerBookingDetailPage({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2 text-sm text-muted">
-            <p>Base Charge: {formatCurrency(booking.base_amount, booking.currency)}</p>
-            <p>Delivery Fee: {formatCurrency(booking.delivery_fee, booking.currency)}</p>
-            <p className="text-base font-bold text-foreground">
+            <p className="tabular-nums">Base Charge: {formatCurrency(booking.base_amount, booking.currency)}</p>
+            <p className="tabular-nums">Delivery Fee: {formatCurrency(booking.delivery_fee, booking.currency)}</p>
+            <p className="text-base font-bold text-foreground tabular-nums">
               Total: {formatCurrency(booking.total_amount, booking.currency)}
             </p>
             <p className="text-xs">Method: {payment?.payment_method ?? "pay_at_pickup"}</p>
+            {payment?.gateway_order_id && (
+              <p className="text-xs tabular-nums">Order ID: {payment.gateway_order_id}</p>
+            )}
+            {payment?.gateway_payment_id && (
+              <p className="text-xs tabular-nums">Payment ID: {payment.gateway_payment_id}</p>
+            )}
+            {payment?.paid_at && (
+              <p className="text-xs tabular-nums">Paid At: {formatDateTime(payment.paid_at)}</p>
+            )}
+            {payment && Number(payment.refunded_amount) > 0 && (
+              <p className="text-xs font-medium text-foreground tabular-nums">
+                Refunded: {formatCurrency(payment.refunded_amount, payment.currency)}
+              </p>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -123,8 +173,8 @@ export default async function CustomerBookingDetailPage({
                     <p className="font-semibold text-foreground">{event.to_status.toUpperCase()}</p>
                     {event.note && <p className="text-muted">{event.note}</p>}
                   </div>
-                  <span className="shrink-0 text-muted">
-                    {new Date(event.created_at).toLocaleString()}
+                  <span className="shrink-0 text-muted tabular-nums">
+                    {formatDateTime(event.created_at)}
                   </span>
                 </li>
               ))}

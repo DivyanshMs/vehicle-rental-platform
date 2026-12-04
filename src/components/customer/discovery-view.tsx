@@ -6,9 +6,8 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { siteConfig } from "@/config/site";
+import { cn } from "@/lib/cn";
 import { formatCurrency, formatDistanceKm } from "@/lib/format";
 import { VEHICLE_CATEGORIES } from "@/lib/validation/vehicle";
 import { ShopDiscoveryMap } from "./shop-discovery-map";
@@ -45,11 +44,21 @@ interface DiscoveredShop {
 
 const MANUAL_CITY_PRESETS = [
   { label: "Bengaluru (MG Road)", lat: 12.9716, lng: 77.5946 },
+  { label: "Dehradun (Clock Tower)", lat: 30.3165, lng: 78.0322 },
   { label: "Mumbai (Bandra)", lat: 19.0596, lng: 72.8295 },
   { label: "Delhi (Connaught Place)", lat: 28.6315, lng: 77.2167 },
   { label: "Hyderabad (HITEC City)", lat: 17.4435, lng: 78.3772 },
   { label: "Pune (Koregaon Park)", lat: 18.5362, lng: 73.894 },
 ];
+
+function toDatetimeLocalValue(iso: string | null): string {
+  if (!iso) return "";
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return "";
+  const d = new Date(ms);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
 
 export function DiscoveryView() {
   const searchParams = useSearchParams();
@@ -67,8 +76,13 @@ export function DiscoveryView() {
   const [deliveryOnly, setDeliveryOnly] = useState(false);
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
-  const [startTime, setStartTime] = useState("");
-  const [endTime, setEndTime] = useState("");
+  const [startTime, setStartTime] = useState(() =>
+    toDatetimeLocalValue(searchParams.get("start_time"))
+  );
+  const [endTime, setEndTime] = useState(() =>
+    toDatetimeLocalValue(searchParams.get("end_time"))
+  );
+  const [showCoords, setShowCoords] = useState(false);
 
   const [mobileView, setMobileView] = useState<"list" | "map">("list");
   const [geoNotice, setGeoNotice] = useState<string | null>(null);
@@ -148,6 +162,10 @@ export function DiscoveryView() {
       radius_km: String(initialRadius),
     });
     if (category) params.set("category", category);
+    if (startTime && endTime) {
+      params.set("start_time", new Date(startTime).toISOString());
+      params.set("end_time", new Date(endTime).toISOString());
+    }
 
     fetch(`/api/shops/search?${params.toString()}`)
       .then(async (res) => {
@@ -202,17 +220,20 @@ export function DiscoveryView() {
     fetchNearby(lat, lng, radiusKm);
   }
 
+  const flattenedVehicles = shops.flatMap((shop) =>
+    shop.vehicles.map((vehicle) => ({ shop, vehicle }))
+  );
+
   return (
-    <div className="space-y-6">
-      {/* Search & Filter Controls */}
-      <Card>
-        <CardContent className="pt-5">
-          <form onSubmit={handleSearchSubmit} className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <Button type="button" variant="outline" size="sm" onClick={handleUseGeolocation}>
-                  Use Current Location
-                </Button>
+    <div className="space-y-5">
+      {/* Compact Strada Search & Filter Bar */}
+      <div className="rounded-lg border border-border bg-surface p-3 sm:p-4">
+        <form onSubmit={handleSearchSubmit} className="space-y-3">
+          {/* Primary Segmented Row */}
+          <div className="grid grid-cols-1 items-stretch gap-2 lg:grid-cols-12">
+            <div className="flex items-center gap-2 rounded-[6px] border border-border bg-background px-3 py-2 focus-within:border-primary lg:col-span-4">
+              <div className="min-w-0 flex-1">
+                <span className="block text-[11px] font-medium text-muted">Location</span>
                 <select
                   aria-label="Manual city location"
                   onChange={(e) => {
@@ -225,10 +246,10 @@ export function DiscoveryView() {
                     }
                   }}
                   defaultValue=""
-                  className="h-9 rounded-lg border border-border bg-surface px-3 text-xs text-foreground"
+                  className="w-full border-0 bg-transparent p-0 text-sm font-medium text-foreground focus:outline-none"
                 >
                   <option value="" disabled>
-                    Select City Manually...
+                    Select city preset...
                   </option>
                   {MANUAL_CITY_PRESETS.map((preset) => (
                     <option key={preset.label} value={preset.label}>
@@ -237,11 +258,92 @@ export function DiscoveryView() {
                   ))}
                 </select>
               </div>
+              <button
+                type="button"
+                onClick={handleUseGeolocation}
+                className="shrink-0 rounded-[4px] border border-border bg-surface px-2.5 py-1 text-xs font-medium text-foreground transition-colors duration-[120ms] hover:border-primary"
+              >
+                Use Current Location
+              </button>
+            </div>
 
-              <div className="flex items-center gap-2">
-                <label htmlFor="radius-select" className="text-xs font-medium text-muted">
-                  Radius:
-                </label>
+            <label className="flex cursor-pointer items-center rounded-[6px] border border-border bg-background px-3 py-2 focus-within:border-primary lg:col-span-3">
+              <div className="min-w-0 flex-1">
+                <span className="block text-[11px] font-medium text-muted">Pickup date &amp; time</span>
+                <input
+                  type="datetime-local"
+                  aria-label="Pickup Date & Time"
+                  value={startTime}
+                  onChange={(e) => setStartTime(e.target.value)}
+                  className="w-full border-0 bg-transparent p-0 text-xs tabular-nums text-foreground focus:outline-none"
+                />
+              </div>
+            </label>
+
+            <label className="flex cursor-pointer items-center rounded-[6px] border border-border bg-background px-3 py-2 focus-within:border-primary lg:col-span-3">
+              <div className="min-w-0 flex-1">
+                <span className="block text-[11px] font-medium text-muted">Return date &amp; time</span>
+                <input
+                  type="datetime-local"
+                  aria-label="Return Date & Time"
+                  value={endTime}
+                  onChange={(e) => setEndTime(e.target.value)}
+                  className="w-full border-0 bg-transparent p-0 text-xs tabular-nums text-foreground focus:outline-none"
+                />
+              </div>
+            </label>
+
+            <Button
+              type="submit"
+              variant="accent"
+              className="h-auto min-h-10 w-full lg:col-span-2"
+              isLoading={isLoading}
+            >
+              Search
+            </Button>
+          </div>
+
+          {/* Category Chips + Secondary Filters Row */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Vehicle category filter">
+              <button
+                type="button"
+                onClick={() => {
+                  setCategory("");
+                  fetchNearby(lat, lng, radiusKm, { category: "" });
+                }}
+                className={cn(
+                  "rounded-[4px] px-3 py-1.5 text-xs font-medium transition-colors duration-[120ms]",
+                  category === ""
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted hover:bg-surface-muted hover:text-foreground"
+                )}
+              >
+                All
+              </button>
+              {VEHICLE_CATEGORIES.map((c) => (
+                <button
+                  key={c.value}
+                  type="button"
+                  onClick={() => {
+                    setCategory(c.value);
+                    fetchNearby(lat, lng, radiusKm, { category: c.value });
+                  }}
+                  className={cn(
+                    "rounded-[4px] px-3 py-1.5 text-xs font-medium transition-colors duration-[120ms]",
+                    category === c.value
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted hover:bg-surface-muted hover:text-foreground"
+                  )}
+                >
+                  {c.label.split(" ")[0]}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <label className="flex items-center gap-1.5 text-muted">
+                <span>Radius</span>
                 <select
                   id="radius-select"
                   value={radiusKm}
@@ -250,7 +352,7 @@ export function DiscoveryView() {
                     setRadiusKm(nextR);
                     fetchNearby(lat, lng, nextR);
                   }}
-                  className="h-9 rounded-lg border border-border bg-surface px-3 text-xs font-medium text-foreground"
+                  className="h-8 rounded-[6px] border border-border bg-surface px-2 text-xs font-medium tabular-nums text-foreground"
                 >
                   {siteConfig.radiusOptionsKm.map((r) => (
                     <option key={r} value={r}>
@@ -258,109 +360,109 @@ export function DiscoveryView() {
                     </option>
                   ))}
                 </select>
-              </div>
-            </div>
+              </label>
 
-            {geoNotice && (
-              <p role="status" className="rounded-lg bg-amber-50 p-3 text-xs text-amber-800">
-                {geoNotice}
-              </p>
-            )}
+              <label className="flex items-center gap-1.5 text-muted">
+                <span>Min ₹</span>
+                <input
+                  type="number"
+                  min={0}
+                  value={minPrice}
+                  onChange={(e) => setMinPrice(e.target.value)}
+                  placeholder="0"
+                  aria-label="Minimum daily rate"
+                  className="h-8 w-20 rounded-[6px] border border-border bg-surface px-2 text-xs tabular-nums text-foreground"
+                />
+              </label>
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-              <Input
-                label="Latitude"
-                type="number"
-                step="any"
-                value={lat}
-                onChange={(e) => setLat(Number(e.target.value))}
-              />
-              <Input
-                label="Longitude"
-                type="number"
-                step="any"
-                value={lng}
-                onChange={(e) => setLng(Number(e.target.value))}
-              />
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="cat-filter" className="text-sm font-medium text-foreground">
-                  Category
-                </label>
-                <select
-                  id="cat-filter"
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="h-10 rounded-lg border border-border bg-surface px-3 text-sm text-foreground"
-                >
-                  <option value="">All Categories</option>
-                  {VEHICLE_CATEGORIES.map((c) => (
-                    <option key={c.value} value={c.value}>
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <Input
-                label="Min Daily (₹)"
-                type="number"
-                min={0}
-                value={minPrice}
-                onChange={(e) => setMinPrice(e.target.value)}
-                placeholder="0"
-              />
-              <Input
-                label="Max Daily (₹)"
-                type="number"
-                min={0}
-                value={maxPrice}
-                onChange={(e) => setMaxPrice(e.target.value)}
-                placeholder="Any"
-              />
-              <div className="flex items-end">
-                <Button type="submit" className="w-full" isLoading={isLoading}>
-                  Search
-                </Button>
-              </div>
-            </div>
+              <label className="flex items-center gap-1.5 text-muted">
+                <span>Max ₹</span>
+                <input
+                  type="number"
+                  min={0}
+                  value={maxPrice}
+                  onChange={(e) => setMaxPrice(e.target.value)}
+                  placeholder="Any"
+                  aria-label="Maximum daily rate"
+                  className="h-8 w-20 rounded-[6px] border border-border bg-surface px-2 text-xs tabular-nums text-foreground"
+                />
+              </label>
 
-            <div className="grid gap-3 sm:grid-cols-3">
-              <Input
-                label="Pickup Date & Time (Optional)"
-                type="datetime-local"
-                value={startTime}
-                onChange={(e) => setStartTime(e.target.value)}
-              />
-              <Input
-                label="Return Date & Time (Optional)"
-                type="datetime-local"
-                value={endTime}
-                onChange={(e) => setEndTime(e.target.value)}
-              />
-              <label className="flex items-center gap-2 pt-6 text-sm font-medium text-foreground">
+              <label className="flex cursor-pointer items-center gap-1.5 font-medium text-foreground">
                 <input
                   type="checkbox"
                   checked={deliveryOnly}
-                  onChange={(e) => setDeliveryOnly(e.target.checked)}
+                  onChange={(e) => {
+                    const next = e.target.checked;
+                    setDeliveryOnly(next);
+                    fetchNearby(lat, lng, radiusKm, { deliveryOnly: next });
+                  }}
                 />
-                Delivery available only
+                <span>Delivery only</span>
+              </label>
+
+              <button
+                type="button"
+                onClick={() => setShowCoords((v) => !v)}
+                className="text-xs font-medium text-muted underline hover:text-foreground"
+              >
+                {showCoords ? "Hide coords" : "Coordinates"}
+              </button>
+            </div>
+          </div>
+
+          {showCoords && (
+            <div className="grid grid-cols-2 gap-3 border-t border-border pt-3 sm:max-w-md">
+              <label className="flex flex-col gap-1 text-xs text-muted">
+                <span>Latitude</span>
+                <input
+                  type="number"
+                  step="any"
+                  value={lat}
+                  onChange={(e) => setLat(Number(e.target.value))}
+                  className="h-9 rounded-[6px] border border-border bg-surface px-2.5 text-xs tabular-nums text-foreground"
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-xs text-muted">
+                <span>Longitude</span>
+                <input
+                  type="number"
+                  step="any"
+                  value={lng}
+                  onChange={(e) => setLng(Number(e.target.value))}
+                  className="h-9 rounded-[6px] border border-border bg-surface px-2.5 text-xs tabular-nums text-foreground"
+                />
               </label>
             </div>
-          </form>
-        </CardContent>
-      </Card>
+          )}
+        </form>
+      </div>
+
+      {geoNotice && (
+        <p
+          role="status"
+          className="rounded-lg border border-warning/30 bg-warning-container p-3 text-xs text-on-warning-container"
+        >
+          {geoNotice}
+        </p>
+      )}
 
       {error && (
-        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-danger">
+        <p
+          role="alert"
+          className="rounded-lg border border-danger/30 bg-danger-container p-3 text-sm text-on-danger-container"
+        >
           {error}
         </p>
       )}
 
-      {/* Mobile List/Map Toggle */}
-      <div className="flex items-center justify-between lg:hidden">
-        <span className="text-sm font-medium text-muted">
-          {shops.length} shop(s) within {radiusKm} km
-        </span>
-        <div className="inline-flex rounded-lg border border-border bg-surface p-1">
+      {/* Results Summary Bar + Mobile List/Map Toggle */}
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs font-medium tabular-nums text-muted">
+          {flattenedVehicles.length} {flattenedVehicles.length === 1 ? "vehicle" : "vehicles"} ·{" "}
+          {shops.length} {shops.length === 1 ? "shop" : "shops"} within {radiusKm} km
+        </p>
+        <div className="inline-flex rounded-[6px] border border-border bg-surface p-0.5 lg:hidden">
           <Button
             type="button"
             variant={mobileView === "list" ? "primary" : "ghost"}
@@ -380,23 +482,24 @@ export function DiscoveryView() {
         </div>
       </div>
 
-      {/* Responsive Split View */}
-      <div className="grid gap-6 lg:grid-cols-12">
+      {/* Responsive Split View: 7-col Results + 5-col Sticky Map */}
+      <div className="grid items-start gap-6 lg:grid-cols-12">
         <div
-          className={`space-y-4 lg:col-span-7 ${
+          className={cn(
+            "space-y-3 lg:col-span-7",
             mobileView === "map" ? "hidden lg:block" : "block"
-          }`}
+          )}
         >
           {isLoading ? (
-            <div className="space-y-4">
-              {[1, 2].map((i) => (
+            <div className="space-y-3">
+              {[1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="h-44 animate-pulse rounded-xl border border-border bg-surface-muted"
+                  className="h-36 animate-pulse rounded-lg border border-border bg-surface"
                 />
               ))}
             </div>
-          ) : shops.length === 0 ? (
+          ) : flattenedVehicles.length === 0 ? (
             <EmptyState
               title={`No available shops found within ${radiusKm} km`}
               description="Try expanding your search radius, clearing filters, or selecting a different location on the map."
@@ -426,88 +529,146 @@ export function DiscoveryView() {
                       Expand to 50 km
                     </Button>
                   )}
+                  {(category || deliveryOnly || minPrice || maxPrice) && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setCategory("");
+                        setDeliveryOnly(false);
+                        setMinPrice("");
+                        setMaxPrice("");
+                        fetchNearby(lat, lng, radiusKm, {
+                          category: "",
+                          deliveryOnly: false,
+                          minPrice: "",
+                          maxPrice: "",
+                        });
+                      }}
+                    >
+                      Clear filters
+                    </Button>
+                  )}
                 </div>
               }
             />
           ) : (
-            shops.map((shop) => (
-              <Card key={shop.shop_id}>
-                <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                  <div>
-                    <CardTitle>
-                      <Link href={`/shops/${shop.shop_id}`} className="hover:underline">
-                        {shop.shop_name}
+            flattenedVehicles.map(({ shop, vehicle }) => {
+              const img =
+                vehicle.vehicle_images?.find((i) => i.is_primary) ?? vehicle.vehicle_images?.[0];
+              return (
+                <article
+                  key={vehicle.id}
+                  className="grid grid-cols-1 items-center gap-4 rounded-lg border border-border bg-surface p-4 transition-colors duration-[120ms] hover:border-primary sm:grid-cols-12"
+                >
+                  {/* Thumbnail */}
+                  <Link
+                    href={`/vehicles/${vehicle.id}`}
+                    className="relative aspect-video w-full overflow-hidden rounded-[4px] border border-border bg-surface-low sm:col-span-4"
+                  >
+                    {img?.public_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={img.public_url}
+                        alt={vehicle.title}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-xs text-muted">
+                        No photo
+                      </div>
+                    )}
+                  </Link>
+
+                  {/* Details */}
+                  <div className="flex min-w-0 flex-col gap-1 sm:col-span-5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-border bg-surface-low px-2 py-0.5 text-xs font-medium text-foreground">
+                        <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
+                        Available
+                      </span>
+                      <span className="text-xs capitalize text-muted">
+                        {vehicle.category} · {vehicle.transmission} · {vehicle.seating_capacity}{" "}
+                        seats
+                      </span>
+                    </div>
+
+                    <h2 className="truncate text-base font-semibold text-foreground">
+                      <Link href={`/vehicles/${vehicle.id}`} className="hover:underline">
+                        {vehicle.title}
                       </Link>
-                    </CardTitle>
-                    <CardDescription>
-                      {shop.city} · {formatDistanceKm(shop.distance_km)}
-                    </CardDescription>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <Badge variant="info">{shop.available_vehicle_count} available</Badge>
-                    <Badge variant={shop.delivery_enabled ? "success" : "default"}>
-                      {shop.delivery_enabled
-                        ? `Delivery ₹${shop.delivery_fee}`
-                        : "Pickup Only"}
-                    </Badge>
-                  </div>
-                </CardHeader>
-                <CardContent className="grid gap-3 sm:grid-cols-2">
-                  {shop.vehicles.map((v) => {
-                    const img =
-                      v.vehicle_images?.find((i) => i.is_primary) ?? v.vehicle_images?.[0];
-                    return (
+                    </h2>
+
+                    <p className="truncate text-xs text-muted">
                       <Link
-                        key={v.id}
-                        href={`/vehicles/${v.id}`}
-                        className="flex gap-3 rounded-lg border border-border p-2.5 transition-colors hover:bg-surface-muted/60"
+                        href={`/shops/${shop.shop_id}`}
+                        className="font-medium text-foreground hover:underline"
                       >
-                        {img ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={img.public_url}
-                            alt={v.title}
-                            className="h-16 w-20 shrink-0 rounded-md object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-md bg-surface-muted text-[10px] text-muted">
-                            No photo
-                          </div>
-                        )}
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-foreground">{v.title}</p>
-                          <p className="text-xs text-muted">
-                            {v.category} · {v.transmission} · {v.seating_capacity} seats
-                          </p>
-                          <p className="mt-1 text-xs font-bold text-primary">
-                            {formatCurrency(v.daily_rate, v.currency)} / day
-                          </p>
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </CardContent>
-              </Card>
-            ))
+                        {shop.shop_name}
+                      </Link>{" "}
+                      ({shop.city}) ·{" "}
+                      <span className="font-medium tabular-nums text-foreground">
+                        {formatDistanceKm(shop.distance_km)}
+                      </span>
+                    </p>
+
+                    <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                      {shop.delivery_enabled ? (
+                        <Badge variant="accent">
+                          Delivery {formatCurrency(shop.delivery_fee, vehicle.currency)}
+                        </Badge>
+                      ) : (
+                        <Badge variant="default">Pickup Only</Badge>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Price & Action */}
+                  <div className="flex items-center justify-between gap-3 border-t border-border pt-3 sm:col-span-3 sm:h-full sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
+                    <div className="sm:text-right">
+                      <span className="text-lg font-semibold tabular-nums text-foreground">
+                        {formatCurrency(vehicle.daily_rate, vehicle.currency)}
+                      </span>
+                      <span className="text-xs text-muted"> / day</span>
+                      {vehicle.hourly_rate !== null && (
+                        <p className="text-xs tabular-nums text-muted">
+                          {formatCurrency(vehicle.hourly_rate, vehicle.currency)} / hr
+                        </p>
+                      )}
+                    </div>
+
+                    <Link href={`/vehicles/${vehicle.id}`}>
+                      <Button variant="primary" size="sm">
+                        View &amp; Book
+                      </Button>
+                    </Link>
+                  </div>
+                </article>
+              );
+            })
           )}
         </div>
 
+        {/* Sticky Interactive Map */}
         <div
-          className={`lg:col-span-5 ${
+          className={cn(
+            "lg:sticky lg:top-20 lg:col-span-5",
             mobileView === "list" ? "hidden lg:block" : "block"
-          }`}
+          )}
         >
-          <ShopDiscoveryMap
-            lat={lat}
-            lng={lng}
-            radiusKm={radiusKm}
-            shops={shops}
-            onSelectLocation={(nextLat, nextLng) => {
-              setLat(nextLat);
-              setLng(nextLng);
-              fetchNearby(nextLat, nextLng, radiusKm);
-            }}
-          />
+          <div className="rounded-lg border border-border bg-surface p-2">
+            <ShopDiscoveryMap
+              lat={lat}
+              lng={lng}
+              radiusKm={radiusKm}
+              shops={shops}
+              onSelectLocation={(nextLat, nextLng) => {
+                setLat(nextLat);
+                setLng(nextLng);
+                fetchNearby(nextLat, nextLng, radiusKm);
+              }}
+            />
+          </div>
           <p className="mt-2 text-xs text-muted">
             Click anywhere on the map to move the search center.
           </p>

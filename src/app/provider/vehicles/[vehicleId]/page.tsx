@@ -58,12 +58,14 @@ export default async function EditProviderVehiclePage({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">{vehicle.title}</h1>
+            <h1 className="text-2xl font-semibold tracking-[-0.3px] text-foreground">
+              {vehicle.title}
+            </h1>
             <Badge variant={vehicle.is_active ? "success" : "default"}>
               {vehicle.is_active ? "Active" : "Inactive"}
             </Badge>
           </div>
-          <p className="text-sm text-muted">Unit: {vehicle.unit_identifier}</p>
+          <p className="mt-0.5 text-xs tabular-nums text-muted">Unit: {vehicle.unit_identifier}</p>
         </div>
         <div className="flex items-center gap-3">
           <Link href="/provider/vehicles">

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireApiAuth } from "@/lib/auth/session";
+import { releaseExpiredBookingHolds } from "@/lib/payments/payment-service";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { validateCreateBookingPayload } from "@/lib/validation/booking";
 import type { BookingRow } from "@/types/database";
@@ -63,6 +65,12 @@ export async function POST(request: Request) {
   const input = validated.data;
   const supabase = await createSupabaseServerClient();
 
+  try {
+    await releaseExpiredBookingHolds(createSupabaseAdminClient(), input.vehicle_id);
+  } catch {
+    // Non-fatal: GIST constraint and RPC still enforce booking rules
+  }
+
   const { data, error } = await supabase.rpc("create_booking_atomic", {
     p_customer_id: auth.ctx.userId,
     p_vehicle_id: input.vehicle_id,
@@ -72,7 +80,7 @@ export async function POST(request: Request) {
     p_delivery_address: input.delivery_address,
     p_delivery_lat: input.delivery_lat,
     p_delivery_lng: input.delivery_lng,
-    p_payment_method: "pay_at_pickup",
+    p_payment_method: input.payment_method,
   });
 
   if (error) {

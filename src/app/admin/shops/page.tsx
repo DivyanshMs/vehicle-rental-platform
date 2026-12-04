@@ -17,8 +17,10 @@ export default async function AdminShopsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">Shop Verification</h1>
-        <p className="text-sm text-muted">
+        <h1 className="text-2xl font-semibold tracking-[-0.4px] text-foreground sm:text-[32px] sm:leading-[38px]">
+          Shop Verification
+        </h1>
+        <p className="mt-1 text-sm text-muted">
           Verify rental shop addresses, coordinates, and delivery settings before public listing.
         </p>
       </div>

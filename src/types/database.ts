@@ -130,7 +130,43 @@ export interface BookingRow {
   confirmed_at: string | null;
   started_at: string | null;
   completed_at: string | null;
+  expires_at: string | null;
   created_at: string;
+  updated_at: string;
+}
+
+export interface PaymentWebhookEventRow {
+  id: string;
+  gateway: string;
+  event_id: string;
+  event_type: string;
+  gateway_order_id: string | null;
+  gateway_payment_id: string | null;
+  payload: Record<string, unknown>;
+  processing_status: string;
+  error_message: string | null;
+  received_at: string;
+}
+
+export interface AuditLogRow {
+  id: string;
+  actor_id: string;
+  actor_role: UserRole;
+  action: string;
+  entity_type: string;
+  entity_id: string;
+  metadata: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface PlatformSettingsRow {
+  id: string;
+  default_search_radius_km: number;
+  online_hold_minutes: number;
+  free_cancellation_hours: number;
+  maintenance_mode: boolean;
+  support_email: string;
+  updated_by: string | null;
   updated_at: string;
 }
 

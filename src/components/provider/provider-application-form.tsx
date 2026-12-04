@@ -120,18 +120,24 @@ export function ProviderApplicationForm({ provider }: { provider: ProviderRow })
           />
 
           {error && (
-            <p role="alert" className="rounded-lg bg-red-50 p-3 text-xs text-danger">
+            <p
+              role="alert"
+              className="rounded-[6px] border border-danger/30 bg-danger-container p-3 text-xs text-on-danger-container"
+            >
               {error}
             </p>
           )}
           {saved && (
-            <p role="status" className="rounded-lg bg-emerald-50 p-3 text-xs text-emerald-700">
+            <p
+              role="status"
+              className="rounded-[6px] border border-success/30 bg-success-container p-3 text-xs text-on-success-container"
+            >
               Application updated and submitted for verification.
             </p>
           )}
 
           {!isLocked && (
-            <Button type="submit" isLoading={isLoading}>
+            <Button type="submit" variant="accent" isLoading={isLoading}>
               {provider.verification_status === "rejected"
                 ? "Resubmit Application"
                 : "Update Application"}

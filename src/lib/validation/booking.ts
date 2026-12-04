@@ -8,6 +8,7 @@ export interface ValidatedCreateBookingInput {
   delivery_address: string | null;
   delivery_lat: number | null;
   delivery_lng: number | null;
+  payment_method: "online" | "pay_at_pickup";
 }
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -76,6 +77,14 @@ export function validateCreateBookingPayload(
     }
   }
 
+  let paymentMethod: "online" | "pay_at_pickup" = "pay_at_pickup";
+  if (body.payment_method !== undefined) {
+    if (body.payment_method !== "online" && body.payment_method !== "pay_at_pickup") {
+      return { ok: false, message: "payment_method must be 'online' or 'pay_at_pickup'." };
+    }
+    paymentMethod = body.payment_method;
+  }
+
   return {
     ok: true,
     data: {
@@ -86,6 +95,7 @@ export function validateCreateBookingPayload(
       delivery_address: deliveryAddress,
       delivery_lat: deliveryLat,
       delivery_lng: deliveryLng,
+      payment_method: paymentMethod,
     },
   };
 }
