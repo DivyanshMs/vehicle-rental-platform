@@ -1,5 +1,5 @@
+import Image from "next/image";
 import Link from "next/link";
-import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/cn";
 
 export interface BrandLogoProps {
@@ -9,22 +9,25 @@ export interface BrandLogoProps {
 }
 
 /**
- * Brand wordmark and icon link.
+ * Centered RENT&GO brand wordmark link.
  */
 export function BrandLogo({ href = "/", subtitle, className }: BrandLogoProps) {
   return (
-    <Link href={href} className={cn("inline-flex items-center gap-2.5", className)}>
-      <span className="relative flex h-8 w-8 items-center justify-center rounded-[6px] bg-primary text-sm font-bold text-primary-foreground">
-        R
-        <span
-          aria-hidden="true"
-          className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-accent ring-2 ring-surface"
-        />
-      </span>
-      <span className="flex flex-col leading-none">
-        <span className="text-base font-bold tracking-tight text-foreground">{siteConfig.name}</span>
-        {subtitle && <span className="text-[11px] font-medium text-muted">{subtitle}</span>}
-      </span>
+    <Link
+      href={href}
+      aria-label="RENT&GO Home"
+      className={cn("inline-flex flex-col items-center justify-center leading-none", className)}
+    >
+      <Image
+        src="/Images/LOGO MAIN.webp"
+        alt="RENT&GO"
+        width={2400}
+        height={337}
+        priority
+        unoptimized
+        className="h-5 w-auto max-w-none sm:h-7 md:h-8"
+      />
+      {subtitle && <span className="mt-0.5 text-[10px] font-medium text-muted">{subtitle}</span>}
     </Link>
   );
 }

@@ -15,7 +15,7 @@ export interface TopNavbarProps {
 }
 
 /**
- * Flat 64px top navigation bar with 1px hairline border and mobile menu drawer.
+ * Flat 64px top navigation bar with 3-column centered logo grid and mobile menu drawer.
  */
 export function TopNavbar({ navItems, subtitle, rightSlot }: TopNavbarProps) {
   const pathname = usePathname();
@@ -23,10 +23,10 @@ export function TopNavbar({ navItems, subtitle, rightSlot }: TopNavbarProps) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-surface">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-6">
-        <div className="flex items-center gap-8">
-          <BrandLogo subtitle={subtitle} />
-          <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex">
+      <div className="mx-auto grid h-16 max-w-7xl grid-cols-3 items-center px-4 sm:px-6 lg:px-8">
+        {/* Left Column: Primary Navigation Links */}
+        <div className="flex items-center justify-start">
+          <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex">
             {navItems.map((item) => {
               const isActive = pathname === item.href;
               return (
@@ -34,13 +34,15 @@ export function TopNavbar({ navItems, subtitle, rightSlot }: TopNavbarProps) {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "inline-flex h-16 items-center gap-1.5 border-b-2 px-3 text-[13px] font-medium transition-colors duration-[120ms]",
+                    "inline-flex h-16 items-center gap-1.5 whitespace-nowrap border-b-2 text-[13px] font-medium transition-colors duration-[120ms]",
                     isActive
                       ? "border-primary text-foreground"
                       : "border-transparent text-muted hover:text-foreground"
                   )}
                 >
-                  {isActive && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />}
+                  {isActive && (
+                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
+                  )}
                   {item.label}
                 </Link>
               );
@@ -48,23 +50,31 @@ export function TopNavbar({ navItems, subtitle, rightSlot }: TopNavbarProps) {
           </nav>
         </div>
 
-        <div className="hidden items-center gap-3 md:flex">{rightSlot}</div>
+        {/* Center Column: RENT&GO Logo */}
+        <div className="flex items-center justify-center">
+          <BrandLogo subtitle={subtitle} />
+        </div>
 
-        <button
-          type="button"
-          onClick={toggle}
-          aria-expanded={isOpen}
-          aria-label="Toggle navigation menu"
-          className="inline-flex items-center justify-center rounded-[6px] p-2 text-muted transition-colors duration-[120ms] hover:bg-surface-muted hover:text-foreground md:hidden"
-        >
-          <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-            {isOpen ? (
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            ) : (
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-            )}
-          </svg>
-        </button>
+        {/* Right Column: Auth / Portal Actions on Desktop, Menu Trigger on Mobile */}
+        <div className="flex items-center justify-end">
+          <div className="hidden items-center gap-3 md:flex">{rightSlot}</div>
+
+          <button
+            type="button"
+            onClick={toggle}
+            aria-expanded={isOpen}
+            aria-label="Toggle navigation menu"
+            className="inline-flex items-center justify-center rounded-[6px] p-2 text-muted transition-colors duration-[120ms] hover:bg-surface-muted hover:text-foreground md:hidden"
+          >
+            <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+              {isOpen ? (
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              ) : (
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              )}
+            </svg>
+          </button>
+        </div>
       </div>
 
       {isOpen && (
