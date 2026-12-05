@@ -20,6 +20,7 @@ const statusVariantMap = {
 const bookingStatusVariant = {
   pending: "warning",
   confirmed: "info",
+  out_for_delivery: "accent",
   active: "success",
   completed: "success",
   cancelled_by_customer: "default",

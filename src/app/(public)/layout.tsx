@@ -33,12 +33,18 @@ async function PublicHeader() {
   }
 
   const role = ctx.profile.role;
+  const hasPendingProviderApp =
+    role === "customer" && ctx.provider?.verification_status === "pending";
   const navItems =
-    role === "customer"
+    role === "customer" && !hasPendingProviderApp
       ? publicNavItems
       : publicNavItems.filter((item) => item.href !== "/become-a-provider");
-  const portalHref = getDefaultPortalForRole(role);
-  const portalLabel = getPortalLabelForRole(role);
+  const portalHref = hasPendingProviderApp
+    ? "/provider/application"
+    : getDefaultPortalForRole(role);
+  const portalLabel = hasPendingProviderApp
+    ? "Application Under Review"
+    : getPortalLabelForRole(role);
   const displayName = ctx.profile.full_name || ctx.email;
 
   return (
@@ -50,7 +56,9 @@ async function PublicHeader() {
             <span className="max-w-[140px] truncate font-medium text-foreground">
               {displayName}
             </span>
-            <Badge variant="info">{role.toUpperCase()}</Badge>
+            <Badge variant={hasPendingProviderApp ? "warning" : "info"}>
+              {hasPendingProviderApp ? "PENDING PROVIDER" : role.toUpperCase()}
+            </Badge>
           </div>
           <Link href={portalHref}>
             <Button size="sm">{portalLabel}</Button>
@@ -74,9 +82,19 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       </Suspense>
       <main className="flex-1">{children}</main>
       <footer className="border-t border-border bg-surface py-6">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-xs text-muted sm:flex-row sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 text-xs text-muted sm:flex-row sm:px-6 lg:px-8">
           <span>{siteConfig.name} — Local Vehicle Rental Marketplace</span>
-          <span>Default search radius: {siteConfig.defaultRadiusKm} km</span>
+          <nav aria-label="Legal" className="flex flex-wrap items-center gap-4">
+            <Link href="/terms" className="transition-colors hover:text-foreground">
+              Terms
+            </Link>
+            <Link href="/privacy" className="transition-colors hover:text-foreground">
+              Privacy Policy
+            </Link>
+            <Link href="/cancellation-policy" className="transition-colors hover:text-foreground">
+              Cancellation &amp; Refunds
+            </Link>
+          </nav>
         </div>
       </footer>
     </div>

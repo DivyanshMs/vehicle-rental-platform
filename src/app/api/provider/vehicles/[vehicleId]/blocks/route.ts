@@ -85,7 +85,7 @@ export async function POST(
     .from("bookings")
     .select("id", { count: "exact", head: true })
     .eq("vehicle_id", vehicle.id)
-    .in("status", ["pending", "confirmed", "active"])
+    .in("status", ["pending", "confirmed", "out_for_delivery", "active"])
     .lt("start_time", endIso)
     .gt("end_time", startIso);
 

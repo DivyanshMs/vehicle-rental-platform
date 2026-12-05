@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { sanitizeRedirectPath } from "@/lib/auth/guards";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { getAuthCallbackUrl } from "@/lib/url";
 
 /**
  * Initiates Supabase Google OAuth login/registration via SSR PKCE callback.
@@ -23,16 +23,11 @@ export function GoogleAuthButton({
     setIsLoading(true);
     try {
       const supabase = createSupabaseBrowserClient();
-      const safeNext = nextPath ? sanitizeRedirectPath(nextPath, "") : "";
-      const callbackUrl = new URL("/auth/callback", window.location.origin);
-      if (safeNext) {
-        callbackUrl.searchParams.set("next", safeNext);
-      }
 
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: callbackUrl.toString(),
+          redirectTo: getAuthCallbackUrl(nextPath),
           queryParams: {
             prompt: "select_account",
           },

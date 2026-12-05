@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { sanitizeRedirectPath } from "@/lib/auth/guards";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { getAuthCallbackUrl } from "@/lib/url";
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
@@ -102,7 +103,7 @@ export function VerifyEmailForm() {
         type: "signup",
         email: trimmedEmail,
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
+          emailRedirectTo: getAuthCallbackUrl(nextPath),
         },
       });
 

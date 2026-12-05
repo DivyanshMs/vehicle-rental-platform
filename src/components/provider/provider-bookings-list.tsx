@@ -18,11 +18,19 @@ export type ProviderBookingItem = BookingRow & {
   profiles: { id: string; full_name: string; email: string; phone: string | null } | null;
 };
 
-type StatusTab = "all" | "pending" | "confirmed" | "active" | "completed" | "cancelled";
+type StatusTab =
+  | "all"
+  | "pending"
+  | "confirmed"
+  | "out_for_delivery"
+  | "active"
+  | "completed"
+  | "cancelled";
 
 const statusVariant = {
   pending: "warning",
   confirmed: "success",
+  out_for_delivery: "info",
   active: "accent",
   completed: "default",
   cancelled_by_customer: "default",
@@ -67,12 +75,27 @@ export function ProviderBookingsList({
     reference: string;
   } | null>(null);
   const [noteText, setNoteText] = useState("");
+  const [deliveryModal, setDeliveryModal] = useState<{
+    bookingId: string;
+    reference: string;
+  } | null>(null);
+  const [deliveryPartnerName, setDeliveryPartnerName] = useState("");
+  const [deliveryPartnerPhone, setDeliveryPartnerPhone] = useState("");
+  const [deliveryEtaNote, setDeliveryEtaNote] = useState("");
+  const [otpModal, setOtpModal] = useState<{
+    bookingId: string;
+    reference: string;
+    fulfillmentType: "pickup" | "delivery";
+  } | null>(null);
+  const [otpCode, setOtpCode] = useState("");
+  const [modalError, setModalError] = useState<string | null>(null);
 
   const tabCounts = useMemo(() => {
     const counts: Record<StatusTab, number> = {
       all: bookings.length,
       pending: 0,
       confirmed: 0,
+      out_for_delivery: 0,
       active: 0,
       completed: 0,
       cancelled: 0,
@@ -80,6 +103,7 @@ export function ProviderBookingsList({
     for (const b of bookings) {
       if (b.status === "pending") counts.pending += 1;
       else if (b.status === "confirmed") counts.confirmed += 1;
+      else if (b.status === "out_for_delivery") counts.out_for_delivery += 1;
       else if (b.status === "active") counts.active += 1;
       else if (b.status === "completed") counts.completed += 1;
       else counts.cancelled += 1;
@@ -137,10 +161,88 @@ export function ProviderBookingsList({
     }
   }
 
+  async function submitOutForDelivery() {
+    if (!deliveryModal) return;
+    setModalError(null);
+    setError(null);
+    setBusyId(deliveryModal.bookingId);
+    try {
+      const res = await fetch(
+        `/api/provider/bookings/${deliveryModal.bookingId}/out-for-delivery`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            delivery_partner_name: deliveryPartnerName,
+            delivery_partner_phone: deliveryPartnerPhone,
+            delivery_eta_note: deliveryEtaNote,
+          }),
+        }
+      );
+
+      const data = (await res.json()) as {
+        booking?: BookingRow;
+        error?: { message?: string };
+      };
+
+      if (!res.ok || !data.booking) {
+        setModalError(data.error?.message ?? "Failed to mark booking out for delivery.");
+        return;
+      }
+
+      setBookings((prev) =>
+        prev.map((b) => (b.id === deliveryModal.bookingId ? { ...b, ...data.booking! } : b))
+      );
+      setDeliveryModal(null);
+      setDeliveryPartnerName("");
+      setDeliveryPartnerPhone("");
+      setDeliveryEtaNote("");
+      setModalError(null);
+      router.refresh();
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function submitVerifyHandover() {
+    if (!otpModal) return;
+    setModalError(null);
+    setError(null);
+    setBusyId(otpModal.bookingId);
+    try {
+      const res = await fetch(`/api/provider/bookings/${otpModal.bookingId}/verify-handover`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ otp: otpCode.trim() }),
+      });
+
+      const data = (await res.json()) as {
+        booking?: BookingRow;
+        error?: { message?: string };
+      };
+
+      if (!res.ok || !data.booking) {
+        setModalError(data.error?.message ?? "Failed to verify handover OTP.");
+        return;
+      }
+
+      setBookings((prev) =>
+        prev.map((b) => (b.id === otpModal.bookingId ? { ...b, ...data.booking! } : b))
+      );
+      setOtpModal(null);
+      setOtpCode("");
+      setModalError(null);
+      router.refresh();
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   const tabs: Array<{ key: StatusTab; label: string }> = [
     { key: "all", label: `All (${tabCounts.all})` },
     { key: "pending", label: `Pending (${tabCounts.pending})` },
     { key: "confirmed", label: `Confirmed (${tabCounts.confirmed})` },
+    { key: "out_for_delivery", label: `Out for Delivery (${tabCounts.out_for_delivery})` },
     { key: "active", label: `Active (${tabCounts.active})` },
     { key: "completed", label: `Completed (${tabCounts.completed})` },
     { key: "cancelled", label: `Cancelled (${tabCounts.cancelled})` },
@@ -347,14 +449,39 @@ export function ProviderBookingsList({
                           )}
                           {b.status === "confirmed" && (
                             <>
-                              <Button
-                                variant="primary"
-                                size="sm"
-                                isLoading={busyId === b.id}
-                                onClick={() => runTransition(b.id, "start")}
-                              >
-                                Start
-                              </Button>
+                              {b.fulfillment_type === "delivery" ? (
+                                <Button
+                                  variant="primary"
+                                  size="sm"
+                                  isLoading={busyId === b.id}
+                                  onClick={() => {
+                                    setModalError(null);
+                                    setDeliveryModal({
+                                      bookingId: b.id,
+                                      reference: b.booking_reference,
+                                    });
+                                  }}
+                                >
+                                  Out for Delivery
+                                </Button>
+                              ) : (
+                                <Button
+                                  variant="primary"
+                                  size="sm"
+                                  isLoading={busyId === b.id}
+                                  onClick={() => {
+                                    setModalError(null);
+                                    setOtpCode("");
+                                    setOtpModal({
+                                      bookingId: b.id,
+                                      reference: b.booking_reference,
+                                      fulfillmentType: "pickup",
+                                    });
+                                  }}
+                                >
+                                  Verify Handover OTP
+                                </Button>
+                              )}
                               <Button
                                 variant="outline"
                                 size="sm"
@@ -378,7 +505,43 @@ export function ProviderBookingsList({
                               </Button>
                             </>
                           )}
-                          {b.status === "active" && (
+                          {b.status === "out_for_delivery" && (
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              isLoading={busyId === b.id}
+                              onClick={() => {
+                                setModalError(null);
+                                setOtpCode("");
+                                setOtpModal({
+                                  bookingId: b.id,
+                                  reference: b.booking_reference,
+                                  fulfillmentType: "delivery",
+                                });
+                              }}
+                            >
+                              Verify Handover OTP &amp; Start
+                            </Button>
+                          )}
+                          {b.status === "out_for_delivery" && (
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        isLoading={busyId === b.id}
+                        onClick={() => {
+                          setModalError(null);
+                          setOtpCode("");
+                          setOtpModal({
+                            bookingId: b.id,
+                            reference: b.booking_reference,
+                            fulfillmentType: "delivery",
+                          });
+                        }}
+                      >
+                        Verify Handover OTP &amp; Start
+                      </Button>
+                    )}
+                    {b.status === "active" && (
                             <Button
                               variant="primary"
                               size="sm"
@@ -459,14 +622,39 @@ export function ProviderBookingsList({
                     )}
                     {b.status === "confirmed" && (
                       <>
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          isLoading={busyId === b.id}
-                          onClick={() => runTransition(b.id, "start")}
-                        >
-                          Handover / Start
-                        </Button>
+                        {b.fulfillment_type === "delivery" ? (
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            isLoading={busyId === b.id}
+                            onClick={() => {
+                              setModalError(null);
+                              setDeliveryModal({
+                                bookingId: b.id,
+                                reference: b.booking_reference,
+                              });
+                            }}
+                          >
+                            Mark Out for Delivery
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            isLoading={busyId === b.id}
+                            onClick={() => {
+                              setModalError(null);
+                              setOtpCode("");
+                              setOtpModal({
+                                bookingId: b.id,
+                                reference: b.booking_reference,
+                                fulfillmentType: "pickup",
+                              });
+                            }}
+                          >
+                            Verify Handover OTP
+                          </Button>
+                        )}
                         <Button
                           variant="outline"
                           size="sm"
@@ -489,6 +677,24 @@ export function ProviderBookingsList({
                           Cancel
                         </Button>
                       </>
+                    )}
+                    {b.status === "out_for_delivery" && (
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        isLoading={busyId === b.id}
+                        onClick={() => {
+                          setModalError(null);
+                          setOtpCode("");
+                          setOtpModal({
+                            bookingId: b.id,
+                            reference: b.booking_reference,
+                            fulfillmentType: "delivery",
+                          });
+                        }}
+                      >
+                        Verify Handover OTP &amp; Start
+                      </Button>
                     )}
                     {b.status === "active" && (
                       <Button
@@ -550,6 +756,118 @@ export function ProviderBookingsList({
               }}
             >
               Confirm
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(deliveryModal)}
+        onClose={() => {
+          setDeliveryModal(null);
+          setModalError(null);
+        }}
+        title={`Mark ${deliveryModal?.reference ?? "Booking"} Out for Delivery`}
+        description="Optional: add delivery partner details and ETA for the customer."
+      >
+        <div className="space-y-4">
+          {modalError && (
+            <p
+              role="alert"
+              className="rounded-md border border-danger/30 bg-danger-container p-2.5 text-xs text-on-danger-container"
+            >
+              {modalError}
+            </p>
+          )}
+          <Input
+            label="Delivery Partner Name (Optional)"
+            value={deliveryPartnerName}
+            onChange={(e) => setDeliveryPartnerName(e.target.value)}
+            placeholder="e.g., Arjun Kumar"
+          />
+          <Input
+            label="Delivery Partner Phone (Optional)"
+            value={deliveryPartnerPhone}
+            onChange={(e) => setDeliveryPartnerPhone(e.target.value)}
+            placeholder="e.g., +91 98765 43210"
+          />
+          <Input
+            label="ETA / Note (Optional)"
+            value={deliveryEtaNote}
+            onChange={(e) => setDeliveryEtaNote(e.target.value)}
+            placeholder="e.g., Arriving in ~25 mins"
+          />
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setDeliveryModal(null);
+                setModalError(null);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              isLoading={busyId === deliveryModal?.bookingId}
+              onClick={submitOutForDelivery}
+            >
+              Confirm Out for Delivery
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(otpModal)}
+        onClose={() => {
+          setOtpModal(null);
+          setOtpCode("");
+          setModalError(null);
+        }}
+        title={`Verify Handover OTP — ${otpModal?.reference ?? "Booking"}`}
+        description={
+          otpModal?.fulfillmentType === "delivery"
+            ? "Enter the 6-digit handover OTP from the customer upon vehicle delivery."
+            : "Enter the 6-digit handover OTP from the customer at shop pickup."
+        }
+      >
+        <div className="space-y-4">
+          {modalError && (
+            <p
+              role="alert"
+              className="rounded-md border border-danger/30 bg-danger-container p-2.5 text-xs text-on-danger-container"
+            >
+              {modalError}
+            </p>
+          )}
+          <Input
+            label="6-Digit Handover OTP"
+            required
+            inputMode="numeric"
+            maxLength={6}
+            value={otpCode}
+            onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+            placeholder="000000"
+          />
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setOtpModal(null);
+                setOtpCode("");
+                setModalError(null);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              disabled={otpCode.length !== 6}
+              isLoading={busyId === otpModal?.bookingId}
+              onClick={submitVerifyHandover}
+            >
+              Verify &amp; Start Rental
             </Button>
           </div>
         </div>

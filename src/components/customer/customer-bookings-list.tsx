@@ -57,6 +57,7 @@ const STATUS_BADGE_MAP: Record<
 > = {
   pending: { label: "Pending", variant: "warning", dotClass: "bg-warning" },
   confirmed: { label: "Confirmed", variant: "info", dotClass: "bg-primary" },
+  out_for_delivery: { label: "Out for Delivery", variant: "accent", dotClass: "bg-accent" },
   active: { label: "Active", variant: "success", dotClass: "bg-success" },
   completed: { label: "Completed", variant: "default", dotClass: "bg-muted" },
   cancelled_by_customer: { label: "Cancelled", variant: "danger", dotClass: "bg-danger" },
@@ -66,7 +67,7 @@ const STATUS_BADGE_MAP: Record<
   expired: { label: "Expired", variant: "default", dotClass: "bg-muted" },
 };
 
-const UPCOMING_STATUSES = new Set(["pending", "confirmed"]);
+const UPCOMING_STATUSES = new Set(["pending", "confirmed", "out_for_delivery"]);
 const ACTIVE_STATUSES = new Set(["active"]);
 const COMPLETED_STATUSES = new Set(["completed"]);
 const CANCELLED_STATUSES = new Set([

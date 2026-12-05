@@ -135,7 +135,7 @@ async function HomeMarketplaceShowcase() {
         .from("bookings")
         .select("vehicle_id")
         .in("vehicle_id", ids)
-        .in("status", ["pending", "confirmed", "active"])
+        .in("status", ["pending", "confirmed", "out_for_delivery", "active"])
         .lte("start_time", nowIso)
         .gt("end_time", nowIso),
       supabase

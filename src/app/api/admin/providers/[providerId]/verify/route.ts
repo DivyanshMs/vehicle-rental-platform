@@ -97,11 +97,18 @@ export async function POST(
 
   // Promote customer role to 'provider' upon approval (never overwrite an existing admin)
   if (action === "approve" || action === "reactivate") {
-    await adminClient
+    const { error: roleError } = await adminClient
       .from("profiles")
       .update({ role: "provider" })
       .eq("id", existing.user_id)
       .eq("role", "customer");
+
+    if (roleError) {
+      return NextResponse.json(
+        { error: { code: "ROLE_PROMOTION_FAILED", message: roleError.message } },
+        { status: 500 }
+      );
+    }
   }
 
   await adminClient.from("audit_logs").insert({

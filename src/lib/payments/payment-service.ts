@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { BookingRow, PaymentRow } from "@/types/database";
 import type { PaymentStatus } from "@/types/domain";
 import { createRazorpayRefund } from "./razorpay";
+import { ensureBookingHandoverOtp } from "@/lib/booking/handover-otp";
 
 const TERMINAL_PAID_OR_REFUNDED = new Set<PaymentStatus>([
   "paid",
@@ -222,6 +223,7 @@ export async function reconcileCapturedPayment({
         .maybeSingle<{ status: string }>();
 
       if (confirmedBooking) {
+        await ensureBookingHandoverOtp(supabaseAdmin, booking.id);
         await supabaseAdmin.from("booking_status_history").insert({
           booking_id: booking.id,
           from_status: "pending",
@@ -265,6 +267,7 @@ export async function reconcileCapturedPayment({
         .maybeSingle<{ status: string }>();
 
       if (!reacquireError && reacquired) {
+        await ensureBookingHandoverOtp(supabaseAdmin, booking.id);
         await supabaseAdmin.from("booking_status_history").insert({
           booking_id: booking.id,
           from_status: booking.status,

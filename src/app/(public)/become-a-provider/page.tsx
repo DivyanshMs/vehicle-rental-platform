@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 import { DocumentUploader } from "@/components/provider/document-uploader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/cn";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { getAuthCallbackUrl } from "@/lib/url";
 
 const WIZARD_STEPS = [
   { id: 1, label: "Introduction" },
@@ -20,6 +22,7 @@ const WIZARD_STEPS = [
 export default function BecomeProviderPage() {
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [existingStatus, setExistingStatus] = useState<string | null>(null);
   const [step, setStep] = useState<number>(1);
 
   const [fullName, setFullName] = useState("");
@@ -39,10 +42,72 @@ export default function BecomeProviderPage() {
 
   useEffect(() => {
     const supabase = createSupabaseBrowserClient();
-    supabase.auth.getUser().then(({ data }) => {
-      setIsAuthenticated(Boolean(data.user));
+    supabase.auth.getUser().then(async ({ data }) => {
+      const authed = Boolean(data.user);
+      setIsAuthenticated(authed);
+      if (authed) {
+        const res = await fetch("/api/provider/application");
+        if (res.ok) {
+          const payload = (await res.json()) as {
+            provider?: { verification_status?: string } | null;
+          };
+          if (payload.provider?.verification_status) {
+            setExistingStatus(payload.provider.verification_status);
+          }
+        }
+      }
     });
   }, []);
+
+  async function handleStep2SignUpAndContinue() {
+    setError(null);
+    const trimmedName = fullName.trim();
+    const trimmedEmail = email.trim().toLowerCase();
+
+    if (trimmedName.length < 2 || !trimmedEmail.includes("@") || password.length < 8) {
+      setError("Please enter your full name, account email, and a password (min 8 chars).");
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { data, error: signUpError } = await supabase.auth.signUp({
+        email: trimmedEmail,
+        password,
+        options: {
+          data: { full_name: trimmedName },
+          emailRedirectTo: getAuthCallbackUrl("/become-a-provider"),
+        },
+      });
+
+      if (signUpError) {
+        if (signUpError.message.toLowerCase().includes("already registered")) {
+          setError("An account with this email already exists. Please log in instead.");
+        } else {
+          setError(signUpError.message);
+        }
+        return;
+      }
+
+      if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        setError("An account with this email already exists. Please log in instead.");
+        return;
+      }
+
+      if (!data.session) {
+        router.push(
+          `/verify-email?email=${encodeURIComponent(trimmedEmail)}&next=${encodeURIComponent("/become-a-provider")}`
+        );
+        return;
+      }
+
+      setIsAuthenticated(true);
+      setStep(3);
+    } finally {
+      setIsLoading(false);
+    }
+  }
 
   function handleNextStep(targetStep: number) {
     setError(null);
@@ -71,12 +136,13 @@ export default function BecomeProviderPage() {
       const supabase = createSupabaseBrowserClient();
 
       if (!isAuthenticated) {
+        const trimmedEmail = email.trim().toLowerCase();
         const { data, error: signUpError } = await supabase.auth.signUp({
-          email: email.trim(),
+          email: trimmedEmail,
           password,
           options: {
             data: { full_name: fullName.trim() },
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=/provider/application`,
+            emailRedirectTo: getAuthCallbackUrl("/become-a-provider"),
           },
         });
 
@@ -86,8 +152,8 @@ export default function BecomeProviderPage() {
         }
 
         if (!data.session) {
-          setInfoMessage(
-            "Account created. Please verify your email, then log in to submit your provider application."
+          router.push(
+            `/verify-email?email=${encodeURIComponent(trimmedEmail)}&next=${encodeURIComponent("/become-a-provider")}`
           );
           return;
         }
@@ -170,6 +236,18 @@ export default function BecomeProviderPage() {
 
         {/* Right Active Step Form Container (8 cols on desktop) */}
         <section className="rounded-lg border border-border bg-surface p-6 sm:p-8 lg:col-span-8">
+          {existingStatus === "pending" && (
+            <div className="mb-6 rounded-[6px] border border-warning/30 bg-warning-container p-4 text-sm text-on-warning-container">
+              <p className="font-semibold">Provider Application Under Review</p>
+              <p className="mt-1 text-xs">
+                You have already submitted a provider application. Track its status on your{" "}
+                <Link href="/provider/application" className="font-semibold underline">
+                  Provider Application page
+                </Link>
+                .
+              </p>
+            </div>
+          )}
           <form onSubmit={handleSubmit} className="space-y-6">
             {step === 1 && (
               <div className="space-y-5">
@@ -219,6 +297,17 @@ export default function BecomeProviderPage() {
 
                 {isAuthenticated === false ? (
                   <div className="space-y-4">
+                    <GoogleAuthButton
+                      nextPath="/become-a-provider"
+                      label="Continue with Google"
+                    />
+                    <div className="relative flex items-center py-1">
+                      <div className="flex-grow border-t border-border" />
+                      <span className="mx-3 shrink-0 text-xs font-medium uppercase text-muted">
+                        or sign up with email
+                      </span>
+                      <div className="flex-grow border-t border-border" />
+                    </div>
                     <Input
                       label="Full Name"
                       required
@@ -243,6 +332,15 @@ export default function BecomeProviderPage() {
                       onChange={(e) => setPassword(e.target.value)}
                       helperText="Minimum 8 characters."
                     />
+                    <p className="text-xs text-muted">
+                      Already have an account?{" "}
+                      <Link
+                        href="/login?next=/become-a-provider"
+                        className="font-medium text-foreground underline"
+                      >
+                        Log in
+                      </Link>
+                    </p>
                   </div>
                 ) : (
                   <div className="rounded-[6px] border border-border bg-background p-4 text-sm text-foreground">
@@ -254,9 +352,20 @@ export default function BecomeProviderPage() {
                   <Button type="button" variant="outline" onClick={() => setStep(1)}>
                     Back
                   </Button>
-                  <Button type="button" variant="primary" onClick={() => handleNextStep(3)}>
-                    Continue
-                  </Button>
+                  {isAuthenticated === false ? (
+                    <Button
+                      type="button"
+                      variant="primary"
+                      isLoading={isLoading}
+                      onClick={handleStep2SignUpAndContinue}
+                    >
+                      Create Account &amp; Verify Email
+                    </Button>
+                  ) : (
+                    <Button type="button" variant="primary" onClick={() => handleNextStep(3)}>
+                      Continue
+                    </Button>
+                  )}
                 </div>
               </div>
             )}

@@ -44,10 +44,10 @@ export function resolveProviderTransition(
       return { ok: true, nextStatus: "cancelled_by_provider" };
 
     case "start":
-      if (currentStatus !== "confirmed") {
-        return { ok: false, message: "Only confirmed bookings can be marked active/in progress." };
-      }
-      return { ok: true, nextStatus: "active" };
+      return {
+        ok: false,
+        message: "Handover OTP verification is required to mark a booking active.",
+      };
 
     case "complete":
       if (currentStatus !== "active") {
@@ -79,6 +79,12 @@ export function evaluateCustomerCancellation(
 ):
   | { ok: true; nextStatus: "cancelled_by_customer"; policyTier: "free_cancellation" | "late_cancellation" }
   | { ok: false; message: string } {
+  if (currentStatus === "out_for_delivery") {
+    return {
+      ok: false,
+      message: "Booking is already out for delivery and cannot be cancelled online.",
+    };
+  }
   if (currentStatus !== "pending" && currentStatus !== "confirmed") {
     return {
       ok: false,

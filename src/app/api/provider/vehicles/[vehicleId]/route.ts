@@ -150,7 +150,7 @@ export async function DELETE(
     .from("bookings")
     .select("id", { count: "exact", head: true })
     .eq("vehicle_id", vehicleId)
-    .in("status", ["pending", "confirmed", "active"]);
+    .in("status", ["pending", "confirmed", "out_for_delivery", "active"]);
 
   if ((activeBookingsCount ?? 0) > 0) {
     return NextResponse.json(

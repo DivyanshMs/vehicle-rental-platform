@@ -7,12 +7,16 @@ import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { sanitizeRedirectPath } from "@/lib/auth/guards";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { getAuthCallbackUrl } from "@/lib/url";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function RegisterForm() {
+export function RegisterForm({ nextPath = "/dashboard/bookings" }: { nextPath?: string }) {
   const router = useRouter();
+  const safeNext = sanitizeRedirectPath(nextPath, "/dashboard/bookings");
+  const isProviderIntent = safeNext === "/become-a-provider" || safeNext.startsWith("/provider/");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -62,7 +66,7 @@ export function RegisterForm() {
         password,
         options: {
           data: { full_name: trimmedName },
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard/bookings`,
+          emailRedirectTo: getAuthCallbackUrl(safeNext),
         },
       });
 
@@ -82,13 +86,13 @@ export function RegisterForm() {
       }
 
       if (data.session) {
-        router.push("/dashboard/bookings");
+        router.push(safeNext);
         router.refresh();
         return;
       }
 
       router.push(
-        `/verify-email?email=${encodeURIComponent(trimmedEmail)}&next=${encodeURIComponent("/dashboard/bookings")}`
+        `/verify-email?email=${encodeURIComponent(trimmedEmail)}&next=${encodeURIComponent(safeNext)}`
       );
     } finally {
       setIsLoading(false);
@@ -98,11 +102,17 @@ export function RegisterForm() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
-        <CardTitle>Create a customer account</CardTitle>
-        <CardDescription>Search nearby shops and manage your vehicle bookings.</CardDescription>
+        <CardTitle>
+          {isProviderIntent ? "Create a provider account" : "Create a customer account"}
+        </CardTitle>
+        <CardDescription>
+          {isProviderIntent
+            ? "Verify your email, then complete your rental shop application."
+            : "Search nearby shops and manage your vehicle bookings."}
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <GoogleAuthButton label="Continue with Google" />
+        <GoogleAuthButton nextPath={safeNext} label="Continue with Google" />
 
         <div className="relative flex items-center py-1">
           <div className="flex-grow border-t border-border" />

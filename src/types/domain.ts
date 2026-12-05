@@ -5,6 +5,7 @@ export type VerificationStatus = "pending" | "approved" | "rejected" | "suspende
 export type BookingStatus =
   | "pending"
   | "confirmed"
+  | "out_for_delivery"
   | "active"
   | "completed"
   | "cancelled_by_customer"

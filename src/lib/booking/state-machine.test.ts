@@ -12,8 +12,8 @@ describe("Booking State Machine", () => {
       nextStatus: "confirmed",
     });
     expect(resolveProviderTransition("confirmed", "start")).toEqual({
-      ok: true,
-      nextStatus: "active",
+      ok: false,
+      message: "Handover OTP verification is required to mark a booking active.",
     });
     expect(resolveProviderTransition("active", "complete")).toEqual({
       ok: true,

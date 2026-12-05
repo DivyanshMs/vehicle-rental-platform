@@ -128,9 +128,24 @@ export interface BookingRow {
   cancelled_by: string | null;
   cancelled_at: string | null;
   confirmed_at: string | null;
+  out_for_delivery_at: string | null;
+  delivery_partner_name: string | null;
+  delivery_partner_phone: string | null;
+  delivery_eta_note: string | null;
   started_at: string | null;
   completed_at: string | null;
   expires_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BookingHandoverOtpRow {
+  booking_id: string;
+  otp_code: string;
+  failed_attempts: number;
+  locked_until: string | null;
+  verified_at: string | null;
+  verified_by: string | null;
   created_at: string;
   updated_at: string;
 }

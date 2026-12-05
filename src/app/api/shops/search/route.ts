@@ -124,7 +124,7 @@ export async function GET(request: Request) {
         .from("bookings")
         .select("vehicle_id")
         .in("vehicle_id", candidateIds)
-        .in("status", ["pending", "confirmed", "active"])
+        .in("status", ["pending", "confirmed", "out_for_delivery", "active"])
         .lt("start_time", checkEnd)
         .gt("end_time", checkStart),
       supabase

@@ -47,7 +47,7 @@ export default async function PublicVehiclePage({
     .from("bookings")
     .select("end_time")
     .eq("vehicle_id", vehicle.id)
-    .in("status", ["pending", "confirmed", "active"])
+    .in("status", ["pending", "confirmed", "out_for_delivery", "active"])
     .lte("start_time", nowIso)
     .gt("end_time", nowIso)
     .order("end_time", { ascending: false })

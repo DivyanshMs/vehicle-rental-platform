@@ -5,6 +5,7 @@ import {
   type ProviderTransitionAction,
 } from "@/lib/booking/state-machine";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { ensureBookingHandoverOtp } from "@/lib/booking/handover-otp";
 import type { BookingRow } from "@/types/database";
 
 const VALID_ACTIONS = new Set<ProviderTransitionAction>([
@@ -105,6 +106,16 @@ export async function POST(
       { error: { code: "TRANSITION_CONFLICT", message: updateError?.message ?? "Booking status changed concurrently." } },
       { status: 409 }
     );
+  }
+
+  if (action === "confirm") {
+    const otpResult = await ensureBookingHandoverOtp(adminClient, booking.id);
+    if (!otpResult.ok) {
+      return NextResponse.json(
+        { error: otpResult.error ?? "Failed to generate handover OTP." },
+        { status: 500 }
+      );
+    }
   }
 
   await adminClient.from("booking_status_history").insert({
