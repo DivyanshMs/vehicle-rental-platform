@@ -121,7 +121,7 @@ function buildChartBuckets(
 }
 
 /**
- * RentLocal Super Admin Dashboard client view backed by real PostgreSQL metrics and queues.
+ * RENT&GO Super Admin Dashboard client view backed by real PostgreSQL metrics and queues.
  */
 export function SuperAdminDashboard({
   kpis,
@@ -253,7 +253,7 @@ export function SuperAdminDashboard({
             Overview
           </h1>
           <p className="mt-0.5 text-sm text-muted">
-            Monitor and manage RentLocal marketplace operations.
+            Monitor and manage RENT&amp;GO marketplace operations.
           </p>
         </div>
 
@@ -734,7 +734,7 @@ export function SuperAdminDashboard({
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-3.5">
           <div>
             <h2 className="text-base font-semibold text-foreground">Recent bookings</h2>
-            <p className="text-xs text-muted">Live reservation activity across RentLocal shops</p>
+            <p className="text-xs text-muted">Live reservation activity across RENT&amp;GO shops</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">

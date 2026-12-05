@@ -70,7 +70,7 @@ export function DashboardShell({
       {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 border-r border-border bg-surface lg:flex lg:flex-col">
         <div className="flex h-16 items-center border-b border-border px-4">
-          <BrandLogo href={homeHref} subtitle={portalTitle} />
+          <BrandLogo href={homeHref} subtitle={portalTitle} size="sm" />
         </div>
         <div className="flex-1 overflow-y-auto">{navContent}</div>
         {marketplaceLink}
@@ -82,7 +82,7 @@ export function DashboardShell({
           <div aria-hidden="true" onClick={close} className="fixed inset-0 bg-foreground/40" />
           <aside className="relative z-10 flex w-64 flex-col border-r border-border bg-surface shadow-[0_8px_24px_rgba(41,41,40,0.08)]">
             <div className="flex h-16 items-center justify-between border-b border-border px-4">
-              <BrandLogo href={homeHref} subtitle={portalTitle} />
+              <BrandLogo href={homeHref} subtitle={portalTitle} size="sm" />
               <button
                 type="button"
                 onClick={close}

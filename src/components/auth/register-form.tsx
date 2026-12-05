@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { GoogleAuthButton } from "@/components/auth/google-auth-button";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -102,6 +103,7 @@ export function RegisterForm({ nextPath = "/dashboard/bookings" }: { nextPath?: 
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
+        <BrandLogo size="lg" className="mb-2 items-start" />
         <CardTitle>
           {isProviderIntent ? "Create a provider account" : "Create a customer account"}
         </CardTitle>
@@ -187,7 +189,7 @@ export function RegisterForm({ nextPath = "/dashboard/bookings" }: { nextPath?: 
               className="mt-0.5 h-4 w-4 rounded-[4px] border-border text-primary focus:ring-primary"
             />
             <span>
-              I agree to the RentLocal Terms of Service and Privacy Policy.
+              I agree to the RENT&amp;GO Terms of Service and Privacy Policy.
             </span>
           </label>
 

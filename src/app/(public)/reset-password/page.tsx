@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -49,8 +50,9 @@ export default function ResetPasswordPage() {
     <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center px-4 py-12">
       <Card className="w-full max-w-md">
         <CardHeader>
+          <BrandLogo size="lg" className="mb-2 items-start" />
           <CardTitle>Choose a new password</CardTitle>
-          <CardDescription>Enter and confirm a new password for your RentLocal account.</CardDescription>
+          <CardDescription>Enter and confirm a new password for your RENT&amp;GO account.</CardDescription>
         </CardHeader>
         <CardContent>
           {resetComplete ? (

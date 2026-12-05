@@ -484,7 +484,7 @@ export default function HomePage() {
       <section id="how-it-works" className="border-t border-border py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-6">
           <h2 className="mb-8 text-2xl font-semibold tracking-[-0.3px] text-foreground">
-            How RentLocal works
+            How RENT&amp;GO works
           </h2>
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             <div className="flex flex-col gap-2 border-t-2 border-primary pt-4">

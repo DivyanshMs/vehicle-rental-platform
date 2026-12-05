@@ -286,7 +286,7 @@ export function BookingCheckoutClient({
         key: orderData.key_id,
         amount: orderData.amount,
         currency: orderData.currency,
-        name: "Strada",
+        name: "RENT&GO",
         description: `Booking ${orderData.booking_reference}`,
         order_id: orderData.order_id,
         handler: async (response: RazorpaySuccessResponse) => {

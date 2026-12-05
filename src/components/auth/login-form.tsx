@@ -152,7 +152,7 @@ export function LoginForm() {
         </form>
 
         <div className="flex items-center justify-between border-t border-border pt-4 text-xs text-muted">
-          <span>New to RentLocal?</span>
+          <span>New to RENT&amp;GO?</span>
           <Link href="/register" className="font-semibold text-foreground hover:underline">
             Create customer account
           </Link>

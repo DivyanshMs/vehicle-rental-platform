@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { LogoutButton } from "@/components/shared/logout-button";
 import { TopNavbar } from "@/components/shared/top-navbar";
 import { Badge } from "@/components/ui/badge";
@@ -82,8 +83,11 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       </Suspense>
       <main className="flex-1">{children}</main>
       <footer className="border-t border-border bg-surface py-6">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 text-xs text-muted sm:flex-row sm:px-6 lg:px-8">
-          <span>{siteConfig.name} — Local Vehicle Rental Marketplace</span>
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-xs text-muted sm:flex-row sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center gap-3">
+            <BrandLogo size="sm" priority={false} />
+            <span>© 2026 {siteConfig.name}</span>
+          </div>
           <nav aria-label="Legal" className="flex flex-wrap items-center gap-4">
             <Link href="/terms" className="transition-colors hover:text-foreground">
               Terms

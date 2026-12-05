@@ -254,7 +254,7 @@ export default function BecomeProviderPage() {
                 <div className="space-y-2">
                   <Badge variant="accent">Provider onboarding</Badge>
                   <h1 className="text-2xl font-semibold tracking-[-0.3px] text-foreground sm:text-[32px] sm:leading-[38px]">
-                    List your rental shop on RentLocal
+                    List your rental shop on RENT&amp;GO
                   </h1>
                   <p className="text-sm text-muted">
                     Connect your local fleet with customers nearby. All new provider applications

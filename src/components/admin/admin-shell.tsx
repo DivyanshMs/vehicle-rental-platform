@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { LogoutButton } from "@/components/shared/logout-button";
 import { useDisclosure } from "@/hooks/use-disclosure";
 import { cn } from "@/lib/cn";
@@ -42,7 +43,7 @@ const BREADCRUMB_MAP: Record<string, { section: string; page: string }> = {
 };
 
 /**
- * RentLocal Super Admin Dashboard shell with grouped sidebar, mobile drawer, and compact top bar.
+ * RENT&GO Super Admin Dashboard shell with grouped sidebar, mobile drawer, and compact top bar.
  */
 export function AdminShell({
   adminName,
@@ -109,21 +110,11 @@ export function AdminShell({
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between">
       <div>
-        {/* RentLocal Brand & Super Admin Role */}
+        {/* RENT&GO Brand & Super Admin Role */}
         <div className="flex h-14 items-center justify-between gap-2 border-b border-border px-3.5">
-          <Link
-            href="/admin"
-            onClick={close}
-            className="flex min-w-0 items-center gap-2 rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <span
-              aria-hidden="true"
-              className="h-3 w-3 shrink-0 rounded-[3px] border border-primary bg-accent"
-            />
-            <span className="truncate text-base font-semibold tracking-tight text-foreground">
-              RentLocal
-            </span>
-          </Link>
+          <div onClick={close} className="min-w-0">
+            <BrandLogo href="/admin" size="sm" priority={false} />
+          </div>
           <span className="shrink-0 whitespace-nowrap rounded-[4px] bg-primary px-1.5 py-0.5 text-[11px] font-semibold text-primary-foreground">
             Super Admin
           </span>
@@ -251,7 +242,7 @@ export function AdminShell({
               </svg>
             </button>
             <div className="flex items-center gap-1.5 truncate text-xs font-medium">
-              <span className="hidden text-muted sm:inline">RentLocal</span>
+              <span className="hidden text-muted sm:inline">RENT&amp;GO</span>
               <span className="hidden text-border sm:inline">/</span>
               <span className="hidden text-muted md:inline">{breadcrumb.section}</span>
               <span className="hidden text-border md:inline">/</span>

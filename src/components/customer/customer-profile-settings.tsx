@@ -288,7 +288,7 @@ export function CustomerProfileSettings({
             Password &amp; security
           </h2>
           <p className="text-xs text-muted sm:text-sm">
-            Update the password used to sign in to your Strada account.
+            Update the password used to sign in to your RENT&amp;GO account.
           </p>
         </div>
 
@@ -350,7 +350,7 @@ export function CustomerProfileSettings({
         <div>
           <h2 className="text-base font-semibold text-foreground">Sign out</h2>
           <p className="text-xs text-muted sm:text-sm">
-            End your current Strada session on this device.
+            End your current RENT&amp;GO session on this device.
           </p>
         </div>
 

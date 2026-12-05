@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -127,6 +128,7 @@ export function VerifyEmailForm() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
+        <BrandLogo size="lg" className="mb-2 items-start" />
         <CardTitle>Verify your email</CardTitle>
         <CardDescription>
           Enter the 6-digit OTP sent to{" "}
