@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -441,8 +442,21 @@ export default function HomePage() {
   return (
     <>
       {/* Section 1: Editorial Hero + Segmented Search Bar */}
-      <section id="home" className="border-b border-border bg-surface py-10 lg:py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-6">
+      <section id="home" className="relative overflow-hidden border-b border-border bg-surface py-10 lg:py-12">
+        <Image
+          src="/Images/1hero-bg.webp"
+          alt=""
+          fill
+          priority
+          unoptimized
+          sizes="100vw"
+          className="object-cover object-[50%_68%] "
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-surface/55 via-surface/50 to-surface/45"
+        />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-6">
           <div className="mb-8 max-w-3xl">
             <h1 className="text-[30px] font-bold leading-[36px] tracking-[-0.5px] text-foreground sm:text-[36px] lg:text-[40px] lg:leading-[46px] lg:tracking-[-0.8px]">
               Rent scooters, motorcycles, and cars from local shops nearby.
