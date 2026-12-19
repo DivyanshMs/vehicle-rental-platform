@@ -63,7 +63,7 @@ export default async function ProviderVehiclesPage() {
         <div className="rounded-lg border border-border bg-surface p-4 text-sm text-foreground">
           Create a rental shop first before adding physical vehicles.{" "}
           <Link href="/provider/shops/new" className="font-semibold underline">
-            Create Shop →
+            Create Shop
           </Link>
         </div>
       )}

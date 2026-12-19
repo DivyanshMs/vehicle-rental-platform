@@ -115,7 +115,7 @@ export function AdminShell({
           <div onClick={close} className="min-w-0">
             <BrandLogo href="/admin" size="sm" priority={false} />
           </div>
-          <span className="shrink-0 whitespace-nowrap rounded-[4px] bg-primary px-1.5 py-0.5 text-[11px] font-semibold text-primary-foreground">
+          <span className="shrink-0 whitespace-nowrap rounded-[4px] bg-primary px-1.5 py-0.5 text-xs font-semibold text-primary-foreground">
             Super Admin
           </span>
         </div>
@@ -124,7 +124,7 @@ export function AdminShell({
         <nav aria-label="Super Admin navigation" className="flex flex-col gap-4 p-3">
           {navGroups.map((group) => (
             <div key={group.label}>
-              <p className="mb-1 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
+              <p className="mb-1 px-2.5 text-xs font-semibold text-muted">
                 {group.label}
               </p>
               <div className="flex flex-col gap-0.5">
@@ -147,7 +147,7 @@ export function AdminShell({
                       {item.badge !== undefined ? (
                         <span
                           className={cn(
-                            "shrink-0 rounded-[4px] px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
+                            "shrink-0 rounded-[4px] px-1.5 py-0.5 text-xs font-semibold tabular-nums",
                             item.badgeTone === "danger"
                               ? "bg-danger-container text-on-danger-container"
                               : "bg-warning-container text-on-warning-container"
@@ -190,7 +190,7 @@ export function AdminShell({
             <p className="truncate text-xs font-semibold text-foreground">
               {adminName || "Administrator"}
             </p>
-            <p className="truncate text-[11px] text-muted">{adminEmail}</p>
+            <p className="truncate text-xs text-muted">{adminEmail}</p>
           </div>
         </div>
         <LogoutButton variant="ghost" />
@@ -199,7 +199,7 @@ export function AdminShell({
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-background lg:flex-row">
+    <div className="flex min-h-dvh flex-col bg-background lg:flex-row">
       {/* Desktop Fixed Sidebar */}
       <aside className="hidden w-64 shrink-0 border-r border-border bg-surface lg:block">
         {sidebarContent}
@@ -260,7 +260,7 @@ export function AdminShell({
               >
                 <span>Alerts</span>
                 {totalAlerts > 0 && (
-                  <span className="rounded-[4px] bg-accent px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-on-accent">
+                  <span className="rounded-[4px] bg-accent px-1.5 py-0.5 text-xs font-semibold tabular-nums text-on-accent">
                     {totalAlerts}
                   </span>
                 )}
@@ -270,7 +270,7 @@ export function AdminShell({
                 <div className="absolute right-0 z-30 mt-2 w-72 rounded-lg border border-border bg-surface shadow-[0_8px_24px_rgba(41,41,40,0.08)]">
                   <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
                     <span className="text-xs font-semibold text-foreground">Operational queue</span>
-                    <span className="text-[11px] font-medium tabular-nums text-muted">
+                    <span className="text-xs font-medium tabular-nums text-muted">
                       {totalAlerts} pending
                     </span>
                   </div>

@@ -1,9 +1,16 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DiscoveryView } from "@/components/customer/discovery-view";
 
+export const metadata: Metadata = {
+  title: "Explore Nearby Vehicles",
+  description:
+    "Search live availability for scooters, motorcycles, and cars from verified local rental shops nearby.",
+};
+
 export default function SearchPage() {
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-6">
+    <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       <div className="mb-5 flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-[-0.3px] text-foreground sm:text-[28px]">
           Explore nearby vehicles

@@ -79,7 +79,9 @@ export function LoginForm() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
-        <CardTitle>Sign in to your account</CardTitle>
+        <CardTitle as="h1" className="text-xl">
+          Sign in to your account
+        </CardTitle>
         <CardDescription>Access your bookings, provider portal, or admin console.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -140,7 +142,7 @@ export function LoginForm() {
                   href={`/verify-email?email=${encodeURIComponent(email.trim())}`}
                   className="inline-block font-semibold underline"
                 >
-                  Verify your email with OTP &rarr;
+                  Verify your email with OTP
                 </Link>
               )}
             </div>

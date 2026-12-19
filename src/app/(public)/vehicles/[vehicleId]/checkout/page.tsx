@@ -76,7 +76,7 @@ export default async function BookingCheckoutPage({
           action={
             <Link
               href={`/vehicles/${vehicle.id}`}
-              className="inline-flex h-10 items-center justify-center rounded-[6px] bg-primary px-4 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary-hover"
+              className="inline-flex h-10 items-center justify-center rounded-[6px] bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[background-color,border-color,color,filter] duration-[120ms] ease-out hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               Back to {vehicle.title}
             </Link>

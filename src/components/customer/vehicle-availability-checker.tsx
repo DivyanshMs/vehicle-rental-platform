@@ -139,7 +139,7 @@ export function VehicleAvailabilityChecker({
                 setFulfillmentType(e.target.value as "pickup" | "delivery");
                 setResult(null);
               }}
-              className="h-10 rounded-[6px] border border-border bg-surface px-3 text-sm text-foreground transition-colors duration-[120ms] hover:border-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="h-10 rounded-[6px] border border-border bg-surface px-3 py-0 text-sm leading-10 text-foreground transition-colors duration-[120ms] hover:border-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <option value="pickup">Shop Pickup</option>
               {deliveryEnabled && <option value="delivery">Customer Delivery</option>}

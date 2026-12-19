@@ -35,7 +35,7 @@ export default async function CustomerBookingsPage() {
 
         <Link
           href="/search"
-          className="inline-flex h-10 shrink-0 items-center justify-center rounded-[6px] bg-accent px-4 text-sm font-semibold text-on-accent transition-all hover:brightness-95"
+          className="inline-flex h-10 shrink-0 items-center justify-center rounded-[6px] bg-accent px-4 text-sm font-semibold text-on-accent transition-[background-color,border-color,color,filter] duration-[120ms] ease-out hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           Browse vehicles
         </Link>

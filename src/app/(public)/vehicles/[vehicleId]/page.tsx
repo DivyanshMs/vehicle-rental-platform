@@ -58,8 +58,30 @@ export default async function PublicVehiclePage({
     ([, val]) => val !== null && val !== undefined && val !== ""
   );
 
+function formatMakeModelYear(make: string, model: string, year: number): string {
+  const m1 = make.trim();
+  const m2 = model.trim();
+  if (!m2 || m1.toLowerCase().endsWith(m2.toLowerCase())) {
+    return `${m1} (${year})`;
+  }
+  return `${m1} ${m2} (${year})`;
+}
+
+function formatSpecValue(key: string, val: unknown, currency: string): string {
+  if (typeof val === "boolean") {
+    return val ? "Yes" : "No";
+  }
+  if (
+    (key === "security_deposit" || key.endsWith("_fee") || key.endsWith("_deposit")) &&
+    (typeof val === "number" || (typeof val === "string" && /^\d+(\.\d+)?$/.test(val.trim())))
+  ) {
+    return formatCurrency(Number(val), currency);
+  }
+  return String(val);
+}
+
   return (
-    <section className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-6">
+    <section className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       {/* 1. Breadcrumb Navigation */}
       <nav
         aria-label="Breadcrumb"
@@ -133,7 +155,7 @@ export default async function PublicVehiclePage({
                 href={`/shops/${vehicle.rental_shops.id}`}
                 className="shrink-0 text-[13px] font-medium text-foreground hover:underline"
               >
-                View shop fleet →
+                View shop fleet
               </Link>
             </div>
           </div>
@@ -147,7 +169,7 @@ export default async function PublicVehiclePage({
               <div className="flex items-center justify-between p-4 sm:border-r sm:border-border">
                 <dt className="text-xs text-muted">Make &amp; model</dt>
                 <dd className="text-[13px] font-medium text-foreground">
-                  {vehicle.make} {vehicle.model} ({vehicle.year})
+                  {formatMakeModelYear(vehicle.make, vehicle.model, vehicle.year)}
                 </dd>
               </div>
               <div className="flex items-center justify-between p-4">
@@ -188,8 +210,8 @@ export default async function PublicVehiclePage({
                   }`}
                 >
                   <dt className="text-xs capitalize text-muted">{key.replace(/_/g, " ")}</dt>
-                  <dd className="text-[13px] font-medium text-foreground">
-                    {typeof val === "boolean" ? (val ? "Yes" : "No") : String(val)}
+                  <dd className="text-[13px] font-medium tabular-nums text-foreground">
+                    {formatSpecValue(key, val, vehicle.currency)}
                   </dd>
                 </div>
               ))}

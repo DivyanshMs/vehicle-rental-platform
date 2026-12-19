@@ -13,6 +13,11 @@ export function getSiteUrl(): string {
     return window.location.origin;
   }
 
+  const productionDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (process.env.VERCEL_ENV === "production" && productionDomain) {
+    return `https://${productionDomain.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`;
+  }
+
   const vercelUrl = process.env.VERCEL_URL?.trim();
   if (vercelUrl) {
     return `https://${vercelUrl.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`;

@@ -87,7 +87,7 @@ export function HomeSearchBar() {
         onSubmit={handleSubmit}
         className="grid grid-cols-1 items-stretch gap-2 rounded-lg border border-border bg-background p-2 lg:grid-cols-12"
       >
-        <div className="flex items-center gap-2.5 rounded-[6px] border border-border bg-surface px-3.5 py-2.5 focus-within:border-primary lg:col-span-5">
+        <div className="flex items-center gap-2.5 rounded-[6px] border border-border bg-surface px-3.5 py-2.5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 lg:col-span-5">
           <svg
             className="h-5 w-5 shrink-0 text-muted"
             viewBox="0 0 24 24"
@@ -148,7 +148,7 @@ export function HomeSearchBar() {
           </button>
         </div>
 
-        <label className="flex cursor-pointer items-center gap-2 rounded-[6px] border border-border bg-surface px-3.5 py-2.5 focus-within:border-primary lg:col-span-2">
+        <label className="flex cursor-pointer items-center gap-2 rounded-[6px] border border-border bg-surface px-3.5 py-2.5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 lg:col-span-2">
           <div className="min-w-0 flex-1">
             <span className="block text-xs font-medium text-muted">Start date</span>
             <input
@@ -161,7 +161,7 @@ export function HomeSearchBar() {
           </div>
         </label>
 
-        <label className="flex cursor-pointer items-center gap-2 rounded-[6px] border border-border bg-surface px-3.5 py-2.5 focus-within:border-primary lg:col-span-2">
+        <label className="flex cursor-pointer items-center gap-2 rounded-[6px] border border-border bg-surface px-3.5 py-2.5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 lg:col-span-2">
           <div className="min-w-0 flex-1">
             <span className="block text-xs font-medium text-muted">End date</span>
             <input

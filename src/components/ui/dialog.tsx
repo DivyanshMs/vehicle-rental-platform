@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useId, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export interface DialogProps {
@@ -16,6 +16,9 @@ export interface DialogProps {
  * Responsive modal dialog with keyboard Escape dismissal and backdrop click.
  */
 export function Dialog({ open, onClose, title, description, children, className }: DialogProps) {
+  const titleId = useId();
+  const descriptionId = useId();
+
   useEffect(() => {
     if (!open) return;
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -31,7 +34,8 @@ export function Dialog({ open, onClose, title, description, children, className 
     <div
       role="dialog"
       aria-modal="true"
-      aria-labelledby="dialog-title"
+      aria-labelledby={titleId}
+      aria-describedby={description ? descriptionId : undefined}
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
     >
       <div
@@ -47,16 +51,20 @@ export function Dialog({ open, onClose, title, description, children, className 
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 id="dialog-title" className="text-lg font-semibold text-foreground">
+            <h2 id={titleId} className="text-lg font-semibold text-foreground">
               {title}
             </h2>
-            {description && <p className="mt-1 text-sm text-muted">{description}</p>}
+            {description && (
+              <p id={descriptionId} className="mt-1 text-sm text-muted">
+                {description}
+              </p>
+            )}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="rounded-[6px] p-1.5 text-muted transition-colors duration-[120ms] hover:bg-surface-muted hover:text-foreground"
+            className="rounded-[6px] p-1.5 text-muted transition-colors duration-[120ms] hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />

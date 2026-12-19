@@ -305,12 +305,12 @@ export function ShopForm({ mode, initialShop }: ShopFormProps) {
       </Card>
 
       {error && (
-        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-danger">
+        <p role="alert" className="rounded-lg bg-danger-container p-3 text-sm text-on-danger-container">
           {error}
         </p>
       )}
       {saved && (
-        <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">
+        <p role="status" className="rounded-lg bg-success-container p-3 text-sm text-on-success-container">
           Shop profile saved successfully.
         </p>
       )}

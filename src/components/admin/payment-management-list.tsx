@@ -121,7 +121,7 @@ export function PaymentManagementList({ initialPayments }: { initialPayments: Ad
                 return (
                   <tr key={p.id} className="hover:bg-surface-low/50">
                     <td className="px-4 py-3">
-                      <p className="font-mono text-xs font-semibold tabular-nums text-foreground">
+                      <p className="font-mono text-xs font-semibold tabular-slashed text-foreground">
                         {p.bookings?.booking_reference ?? p.booking_id}
                       </p>
                       <p className="text-xs text-muted tabular-nums">{formatDateTime(p.created_at)}</p>
@@ -143,7 +143,7 @@ export function PaymentManagementList({ initialPayments }: { initialPayments: Ad
                     <td className="px-3 py-3 text-xs text-muted">
                       <p className="capitalize">{p.payment_method.replaceAll("_", " ")}</p>
                       {p.gateway_order_id && (
-                        <p className="font-mono text-[11px]">{p.gateway_order_id}</p>
+                        <p className="font-mono text-xs tabular-slashed">{p.gateway_order_id}</p>
                       )}
                     </td>
                     <td className="px-3 py-3">

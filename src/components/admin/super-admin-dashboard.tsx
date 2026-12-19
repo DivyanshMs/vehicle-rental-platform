@@ -600,7 +600,7 @@ export function SuperAdminDashboard({
                     <span className={cn("h-2 w-2 shrink-0 rounded-full", alert.dotClass)} />
                     <div className="min-w-0">
                       <p className="truncate text-xs font-semibold text-foreground">{alert.title}</p>
-                      <p className="truncate text-[11px] text-muted">{alert.subtitle}</p>
+                      <p className="truncate text-xs text-muted">{alert.subtitle}</p>
                     </div>
                   </div>
                   <Link
@@ -666,7 +666,7 @@ export function SuperAdminDashboard({
                           </div>
                           <div className="min-w-0">
                             <p className="truncate font-semibold text-foreground">{v.title}</p>
-                            <p className="text-[11px] text-muted">{v.unit_identifier}</p>
+                            <p className="text-xs text-muted">{v.unit_identifier}</p>
                           </div>
                         </div>
                       </td>
@@ -717,7 +717,7 @@ export function SuperAdminDashboard({
                     <p className="truncate text-xs font-semibold text-foreground">
                       {log.action} · {log.entity_type}
                     </p>
-                    <p className="truncate text-[11px] text-muted">By {log.actor_name}</p>
+                    <p className="truncate text-xs text-muted">By {log.actor_name}</p>
                   </div>
                   <span className="shrink-0 text-[11px] tabular-nums text-muted">
                     {formatDateTime(log.created_at)}
@@ -805,7 +805,7 @@ export function SuperAdminDashboard({
               <tbody className="divide-y divide-border">
                 {paginatedBookings.map((b) => (
                   <tr key={b.id} className="hover:bg-surface-low/60">
-                    <td className="whitespace-nowrap px-4 py-3 font-mono font-semibold tabular-nums text-foreground">
+                    <td className="whitespace-nowrap px-4 py-3 font-mono font-semibold tabular-slashed text-foreground">
                       {b.booking_reference}
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 text-foreground">

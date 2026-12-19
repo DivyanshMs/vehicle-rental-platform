@@ -66,7 +66,7 @@ export function DashboardShell({
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-background lg:flex-row">
+    <div className="flex min-h-dvh flex-col bg-background lg:flex-row">
       {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 border-r border-border bg-surface lg:flex lg:flex-col">
         <div className="flex h-16 items-center border-b border-border px-4">
@@ -87,7 +87,7 @@ export function DashboardShell({
                 type="button"
                 onClick={close}
                 aria-label="Close sidebar"
-                className="rounded-[6px] p-1.5 text-muted hover:bg-surface-muted hover:text-foreground"
+                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-[6px] p-1.5 text-muted hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -108,7 +108,7 @@ export function DashboardShell({
               type="button"
               onClick={open}
               aria-label="Open sidebar"
-              className="rounded-[6px] p-2 text-muted hover:bg-surface-muted hover:text-foreground lg:hidden"
+              className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-[6px] p-2 text-muted hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
             >
               <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />

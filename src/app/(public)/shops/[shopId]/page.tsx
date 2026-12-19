@@ -64,7 +64,7 @@ export default async function PublicShopPage({
           const primaryImg = v.vehicle_images.find((i) => i.is_primary) ?? v.vehicle_images[0];
           return (
             <Link key={v.id} href={`/vehicles/${v.id}`}>
-              <Card className="h-full overflow-hidden transition-shadow hover:shadow-md">
+              <Card className="h-full overflow-hidden hover:border-primary">
                 {primaryImg ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -79,8 +79,8 @@ export default async function PublicShopPage({
                 )}
                 <CardHeader>
                   <CardTitle>{v.title}</CardTitle>
-                  <CardDescription>
-                    {v.category} · {v.transmission} · {v.fuel_type}
+                  <CardDescription className="capitalize">
+                    {v.category}, {v.transmission}, {v.fuel_type}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="text-sm font-semibold text-primary">

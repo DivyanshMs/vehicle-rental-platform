@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { HomeSearchBar } from "@/components/customer/home-search-bar";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { getDefaultPortalForRole, getPortalLabelForRole } from "@/lib/auth/guards";
 import { getPageAuthContext } from "@/lib/auth/session";
 import { formatCurrency } from "@/lib/format";
@@ -42,16 +42,24 @@ interface ShowcaseShop {
   categoriesLabel: string;
 }
 
+function formatMakeModelYear(make: string, model: string, year: number): string {
+  const m1 = make.trim();
+  const m2 = model.trim();
+  if (!m2 || m1.toLowerCase().endsWith(m2.toLowerCase())) {
+    return `${m1} (${year})`;
+  }
+  return `${m1} ${m2} (${year})`;
+}
+
 async function HeroPortalStrip() {
   const ctx = await getPageAuthContext();
   if (!ctx) {
     return (
-      <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-muted">
+      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-foreground/80">
         <span>Have a fleet?</span>
         <Link href="/become-a-provider" className="font-semibold text-foreground hover:underline">
           Register as a provider
         </Link>
-        <span aria-hidden="true">·</span>
         <Link href="/login" className="font-semibold text-foreground hover:underline">
           Sign in to manage bookings
         </Link>
@@ -64,12 +72,10 @@ async function HeroPortalStrip() {
 
   return (
     <div className="mt-5 flex flex-wrap items-center gap-3">
-      <Link href={portalHref}>
-        <Button variant="outline" size="sm">
-          Go to {portalLabel}
-        </Button>
+      <Link href={portalHref} className={buttonVariants({ variant: "outline", size: "sm" })}>
+        Go to {portalLabel}
       </Link>
-      <span className="text-xs text-muted">
+      <span className="text-xs text-foreground/80">
         Signed in as <strong className="font-medium text-foreground">{ctx.profile.full_name || ctx.email}</strong>
       </span>
     </div>
@@ -78,7 +84,7 @@ async function HeroPortalStrip() {
 
 function HomeShowcaseSkeleton() {
   return (
-    <div className="mx-auto max-w-7xl space-y-12 px-4 py-12 sm:px-6 lg:px-6">
+    <div className="mx-auto max-w-7xl space-y-12 px-4 py-12 sm:px-6 lg:px-8">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="h-56 animate-pulse rounded-lg border border-border bg-surface lg:col-span-7" />
         <div className="h-56 animate-pulse rounded-lg border border-border bg-surface lg:col-span-5" />
@@ -114,7 +120,7 @@ async function HomeMarketplaceShowcase() {
 
   if (vehiclesError) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-6">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div role="alert" className="rounded-lg border border-danger/30 bg-danger-container p-4 text-sm text-on-danger-container">
           Unable to load live marketplace inventory right now. Please try{" "}
           <Link href="/search" className="font-semibold underline">
@@ -194,17 +200,16 @@ async function HomeMarketplaceShowcase() {
     <>
       {/* Section 2: Browse by vehicle type */}
       <section id="explore" className="py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-6">
-          <div className="mb-6 flex items-baseline justify-between gap-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <h2 className="text-2xl font-semibold tracking-[-0.3px] text-foreground">
               Browse by vehicle type
             </h2>
             <Link
               href="/search"
-              className="inline-flex items-center gap-1 text-[13px] font-medium text-foreground hover:underline"
+              className="whitespace-nowrap text-[13px] font-medium text-foreground hover:underline"
             >
-              <span>View all {availableVehicles.length} available</span>
-              <span aria-hidden="true">→</span>
+              View all {availableVehicles.length} available
             </Link>
           </div>
 
@@ -216,11 +221,10 @@ async function HomeMarketplaceShowcase() {
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <Badge variant="accent">Urban favourite</Badge>
-                  <h3 className="mt-3 text-xl font-semibold tracking-[-0.2px] text-foreground">
+                  <h3 className="text-xl font-semibold tracking-[-0.2px] text-foreground">
                     Scooters
                   </h3>
-                  <p className="mt-1 text-sm text-muted">
+                  <p className="mt-1.5 text-sm text-muted">
                     Agile city commuters with easy parking, storage, and instant shop pickup.
                   </p>
                 </div>
@@ -237,7 +241,6 @@ async function HomeMarketplaceShowcase() {
               </div>
               <div className="flex items-center justify-between border-t border-border pt-3 text-[13px] font-medium text-foreground">
                 <span>Browse scooters near you</span>
-                <span aria-hidden="true">→</span>
               </div>
             </Link>
 
@@ -293,7 +296,7 @@ async function HomeMarketplaceShowcase() {
 
       {/* Section 3: Available rentals */}
       <section id="nearby" className="pb-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-6">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-6 flex items-center justify-between gap-4">
             <div>
               <h2 className="text-2xl font-semibold tracking-[-0.3px] text-foreground">
@@ -313,10 +316,8 @@ async function HomeMarketplaceShowcase() {
               title="No vehicles currently available"
               description="Approved shops have no unbooked vehicles right now. Try searching a specific future date range."
               action={
-                <Link href="/search">
-                  <Button variant="primary" size="sm">
-                    Open search
-                  </Button>
+                <Link href="/search" className={buttonVariants({ variant: "primary", size: "sm" })}>
+                  Open search
                 </Link>
               }
             />
@@ -354,10 +355,10 @@ async function HomeMarketplaceShowcase() {
                       <div>
                         <h3 className="truncate text-base font-semibold text-foreground">{v.title}</h3>
                         <p className="mt-0.5 truncate text-xs text-muted">
-                          {v.make} {v.model} ({v.year}) · {v.transmission}
+                          {formatMakeModelYear(v.make, v.model, v.year)}, {v.transmission}
                         </p>
                         <p className="mt-1 truncate text-xs text-muted">
-                          {v.rental_shops.name} · {v.rental_shops.city}
+                          {v.rental_shops.name}, {v.rental_shops.city}
                         </p>
                       </div>
                     </div>
@@ -380,7 +381,7 @@ async function HomeMarketplaceShowcase() {
 
       {/* Section 4: Featured local rental shops */}
       <section className="pb-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-6">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-6 flex items-baseline justify-between gap-4">
             <h2 className="text-2xl font-semibold tracking-[-0.3px] text-foreground">
               Featured local rental shops
@@ -403,7 +404,7 @@ async function HomeMarketplaceShowcase() {
                   <div className="md:col-span-4">
                     <h3 className="text-base font-semibold text-foreground">{shop.name}</h3>
                     <p className="text-xs text-muted">
-                      {shop.address_line} · {shop.city}
+                      {shop.address_line}, {shop.city}
                     </p>
                   </div>
                   <div className="md:col-span-4">
@@ -425,7 +426,7 @@ async function HomeMarketplaceShowcase() {
                       href={`/shops/${shop.id}`}
                       className="text-[13px] font-medium text-foreground hover:underline"
                     >
-                      View fleet →
+                      View fleet
                     </Link>
                   </div>
                 </div>
@@ -454,14 +455,14 @@ export default function HomePage() {
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-surface/55 via-surface/50 to-surface/45"
+          className="absolute inset-0 bg-gradient-to-r from-surface/85 via-surface/75 to-surface/65"
         />
-        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-6">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-8 max-w-3xl">
             <h1 className="text-[30px] font-bold leading-[36px] tracking-[-0.5px] text-foreground sm:text-[36px] lg:text-[40px] lg:leading-[46px] lg:tracking-[-0.8px]">
               Rent scooters, motorcycles, and cars from local shops nearby.
             </h1>
-            <p className="mt-3 max-w-2xl text-base leading-6 text-muted">
+            <p className="mt-3 max-w-2xl text-base leading-6 text-foreground/80">
               Compare live availability and transparent rates across verified neighborhood rental
               providers. Collect at the shop or request delivery.
             </p>
@@ -482,7 +483,7 @@ export default function HomePage() {
 
       {/* Section 5: How it works */}
       <section id="how-it-works" className="border-t border-border py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-6">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <h2 className="mb-8 text-2xl font-semibold tracking-[-0.3px] text-foreground">
             How RENT&amp;GO works
           </h2>
@@ -519,44 +520,35 @@ export default function HomePage() {
 
       {/* Section 6: Trust Band */}
       <section className="bg-primary py-12 text-primary-foreground">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:px-6">
-          <div className="lg:col-span-4">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+          <div className="lg:col-span-5">
             <h2 className="text-2xl font-semibold tracking-[-0.3px] text-primary-foreground">
               Built on local trust and clear terms
             </h2>
-            <p className="mt-2 text-sm text-border">
+            <p className="mt-2 max-w-md text-sm text-border">
               Every booking is backed by verified shop standards and transparent rate breakdowns.
             </p>
           </div>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 lg:col-span-8">
-            <div className="flex flex-col gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-accent">
-                Verified
-              </span>
-              <h3 className="text-base font-semibold text-primary-foreground">
-                Verified rental providers
+          <div className="divide-y divide-primary-hover border-y border-primary-hover lg:col-span-7">
+            <div className="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:gap-6">
+              <h3 className="w-48 shrink-0 text-sm font-semibold text-primary-foreground">
+                Verified providers
               </h3>
               <p className="text-sm text-border">
                 Every shop and provider completes document verification before listing vehicles.
               </p>
             </div>
-            <div className="flex flex-col gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-accent">
-                Transparent
-              </span>
-              <h3 className="text-base font-semibold text-primary-foreground">
+            <div className="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:gap-6">
+              <h3 className="w-48 shrink-0 text-sm font-semibold text-primary-foreground">
                 Transparent pricing
               </h3>
               <p className="text-sm text-border">
                 Daily rates, hourly rates, and delivery fees are calculated clearly before you book.
               </p>
             </div>
-            <div className="flex flex-col gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-accent">
-                Atomic
-              </span>
-              <h3 className="text-base font-semibold text-primary-foreground">
-                Secure booking process
+            <div className="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:gap-6">
+              <h3 className="w-48 shrink-0 text-sm font-semibold text-primary-foreground">
+                Atomic unit locking
               </h3>
               <p className="text-sm text-border">
                 Physical unit locking prevents overlapping reservations and guarantees your vehicle.

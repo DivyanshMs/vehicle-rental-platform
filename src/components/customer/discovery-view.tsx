@@ -226,14 +226,14 @@ export function DiscoveryView() {
 
   return (
     <div className="space-y-5">
-      {/* Compact Strada Search & Filter Bar */}
+      {/* Compact RENT&GO Search & Filter Bar */}
       <div className="rounded-lg border border-border bg-surface p-3 sm:p-4">
         <form onSubmit={handleSearchSubmit} className="space-y-3">
           {/* Primary Segmented Row */}
           <div className="grid grid-cols-1 items-stretch gap-2 lg:grid-cols-12">
-            <div className="flex items-center gap-2 rounded-[6px] border border-border bg-background px-3 py-2 focus-within:border-primary lg:col-span-4">
+            <div className="flex items-center gap-2 rounded-[6px] border border-border bg-background px-3 py-2 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 lg:col-span-4">
               <div className="min-w-0 flex-1">
-                <span className="block text-[11px] font-medium text-muted">Location</span>
+                <span className="block text-xs font-medium text-muted">Location</span>
                 <select
                   aria-label="Manual city location"
                   onChange={(e) => {
@@ -267,9 +267,9 @@ export function DiscoveryView() {
               </button>
             </div>
 
-            <label className="flex cursor-pointer items-center rounded-[6px] border border-border bg-background px-3 py-2 focus-within:border-primary lg:col-span-3">
+            <label className="flex cursor-pointer items-center rounded-[6px] border border-border bg-background px-3 py-2 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 lg:col-span-3">
               <div className="min-w-0 flex-1">
-                <span className="block text-[11px] font-medium text-muted">Pickup date &amp; time</span>
+                <span className="block text-xs font-medium text-muted">Pickup date &amp; time</span>
                 <input
                   type="datetime-local"
                   aria-label="Pickup Date & Time"
@@ -280,9 +280,9 @@ export function DiscoveryView() {
               </div>
             </label>
 
-            <label className="flex cursor-pointer items-center rounded-[6px] border border-border bg-background px-3 py-2 focus-within:border-primary lg:col-span-3">
+            <label className="flex cursor-pointer items-center rounded-[6px] border border-border bg-background px-3 py-2 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 lg:col-span-3">
               <div className="min-w-0 flex-1">
-                <span className="block text-[11px] font-medium text-muted">Return date &amp; time</span>
+                <span className="block text-xs font-medium text-muted">Return date &amp; time</span>
                 <input
                   type="datetime-local"
                   aria-label="Return Date & Time"
@@ -352,7 +352,7 @@ export function DiscoveryView() {
                     setRadiusKm(nextR);
                     fetchNearby(lat, lng, nextR);
                   }}
-                  className="h-8 rounded-[6px] border border-border bg-surface px-2 text-xs font-medium tabular-nums text-foreground"
+                  className="h-8 rounded-[6px] border border-border bg-surface px-2 py-0 text-xs font-medium leading-8 tabular-nums text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   {siteConfig.radiusOptionsKm.map((r) => (
                     <option key={r} value={r}>

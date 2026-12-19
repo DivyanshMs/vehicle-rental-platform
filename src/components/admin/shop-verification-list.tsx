@@ -91,7 +91,7 @@ export function ShopVerificationList({ initialShops }: { initialShops: AdminShop
       </div>
 
       {error && (
-        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-danger">
+        <p role="alert" className="rounded-lg bg-danger-container p-3 text-sm text-on-danger-container">
           {error}
         </p>
       )}
@@ -131,7 +131,7 @@ export function ShopVerificationList({ initialShops }: { initialShops: AdminShop
                 </div>
 
                 {shop.rejection_reason && (
-                  <p className="rounded-md bg-red-50 p-2 text-xs text-danger">
+                  <p className="rounded-md bg-danger-container p-2 text-xs text-on-danger-container">
                     Reason: {shop.rejection_reason}
                   </p>
                 )}

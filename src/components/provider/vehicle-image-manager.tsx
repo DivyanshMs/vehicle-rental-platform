@@ -130,7 +130,7 @@ export function VehicleImageManager({ vehicleId, initialImages }: VehicleImageMa
       </CardHeader>
       <CardContent className="space-y-4">
         {error && (
-          <p role="alert" className="rounded-lg bg-red-50 p-3 text-xs text-danger">
+          <p role="alert" className="rounded-lg bg-danger-container p-3 text-xs text-on-danger-container">
             {error}
           </p>
         )}

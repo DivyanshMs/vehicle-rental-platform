@@ -1,6 +1,6 @@
-# Strada Design System — Stitch Import (`Vehicle Rental Marketplace`)
+# RENT&GO Design System
 
-> **Source:** Google Stitch project `Vehicle Rental Marketplace` (`projects/6479288718561904587`), Design System `Strada` (`assets/canvas_node_node_10026931278781492434`).
+> **Official Brand:** **RENT&GO** (previously imported under the Stitch draft name `Strada` from project `Vehicle Rental Marketplace` / `projects/6479288718561904587`).
 > **Visual Direction:** **High-Contrast Editorial Mobility** — crisp light canvas (`#F8F8F8`), pure white surfaces (`#FFFFFF`), deep charcoal typography and structural actions (`#292928`), and strategic lime highlights (`#C3F832`) reserved for active states, availability callouts, and high-priority CTAs.
 
 ---
@@ -96,7 +96,7 @@ Architectural, varied by component role rather than uniform rounded boxes:
 
 ## 9. Shadows & Elevations
 
-Strada relies on **surface contrast (`#F8F8F8` canvas vs `#FFFFFF` surface) and `1px solid #E4E4E2` hairline borders** rather than drop shadows:
+RENT&GO relies on **surface contrast (`#F8F8F8` canvas vs `#FFFFFF` surface) and `1px solid #E4E4E2` hairline borders** rather than drop shadows:
 - **Cards, Panels, Inputs:** Flat `#FFFFFF` with `1px solid #E4E4E2` and **zero default shadow**.
 - **Hover State:** Border shifts to `#292928` or `#737370` (`120ms ease-out`); no heavy scale/lift animations.
 - **Modals & Dropdowns:** `1px solid #E4E4E2` border with a restrained `0 8px 24px rgba(41, 41, 40, 0.08)` shadow; no backdrop blur or glassmorphism.
@@ -163,3 +163,17 @@ Strada relies on **surface contrast (`#F8F8F8` canvas vs `#FFFFFF` surface) and 
 
 - **Motion:** `120ms ease-out` for interactive state changes (buttons, borders, toggles); `220ms cubic-bezier(0.2, 0, 0, 1)` for drawers/modals entering; `150ms` exit. Respects `prefers-reduced-motion`.
 - **Voice:** Sentence case for headings, nav items, labels, and buttons (`Reserve vehicle`, `Shop pickup`, `Manage fleet`). Use **Vehicle**, **Shop**, **Daily rate**, **Pickup**, and **Delivery**.
+
+---
+
+## Permanent Anti-AI-Slop & Design Craft Rules
+
+1. **Brand consistency:** Use **RENT&GO** everywhere in UI copy, metadata, and docs (never `Strada` or `RentLocal`).
+2. **Design tokens only:** Use semantic CSS tokens (`bg-danger-container`, `text-on-danger-container`, `bg-warning-container`, `text-on-warning-container`, `bg-success-container`, `text-on-success-container`) instead of raw Tailwind palette classes (`bg-red-50`, `bg-amber-50`, `bg-emerald-50`).
+3. **No nested interactive elements:** Use `buttonVariants()` from `src/components/ui/button.tsx` to style `<Link>` elements directly instead of wrapping `<Button>` inside `<Link>`.
+4. **Typography floor & technical IDs:** Minimum readable UI text size is `12px` (`text-xs`). Use `font-mono` with `.tabular-slashed` (`font-variant-numeric: tabular-nums slashed-zero`) for booking references, OTP codes, and gateway/entity IDs.
+5. **Focus & motion hygiene:** Never remove focus outlines without a visible `focus-visible:ring-2 focus-visible:ring-primary` replacement. Prefer targeted transitions (`transition-colors` / `transition-[background-color,border-color,color,filter]`) over `transition-all`. Use `min-h-dvh` instead of `min-h-screen` on layout shells.
+6. **Intentional decoration only:** Avoid decorative arrows, orphaned middle dots, redundant uppercase eyebrow text repeating a heading, promotional pills above headings, pulsing status dots, blurry hero glows, italic display accents, and generic marketing buzzwords (`seamless`, `effortless`, `elevated`, `reimagined`, `revolutionary`, `quiet`).
+7. **Flat hierarchy:** Default cards and panels stay flat with `1px solid #E4E4E2` borders and no drop shadow; reserve `0 8px 24px rgba(41,41,40,0.08)` for modals, drawers, and dropdowns.
+8. **Data-dense operational portals:** Keep Provider and Super Admin portals compact, scannable, and backed by live database data—never fabricated statistics or oversized decorative cards.
+9. **SEO hygiene:** Public indexable routes live in `src/app/sitemap.ts`; protected portals, auth pages, checkout, and API routes are disallowed in `src/app/robots.ts` and carry `robots: { index: false, follow: false }`.

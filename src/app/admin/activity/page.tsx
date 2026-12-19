@@ -67,9 +67,9 @@ export default async function AdminActivityPage() {
                   </td>
                   <td className="px-3 py-3 text-xs text-muted">
                     <span className="font-medium text-foreground">{log.entity_type}</span>
-                    <p className="font-mono text-[11px]">{log.entity_id}</p>
+                    <p className="font-mono text-xs tabular-slashed">{log.entity_id}</p>
                   </td>
-                  <td className="max-w-xs truncate px-4 py-3 font-mono text-[11px] text-muted" title={JSON.stringify(log.metadata)}>
+                  <td className="max-w-xs truncate px-4 py-3 font-mono text-xs tabular-slashed text-muted" title={JSON.stringify(log.metadata)}>
                     {JSON.stringify(log.metadata)}
                   </td>
                 </tr>

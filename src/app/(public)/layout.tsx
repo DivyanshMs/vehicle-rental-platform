@@ -4,7 +4,7 @@ import { BrandLogo } from "@/components/shared/brand-logo";
 import { LogoutButton } from "@/components/shared/logout-button";
 import { TopNavbar } from "@/components/shared/top-navbar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { publicNavItems } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 import { getDefaultPortalForRole, getPortalLabelForRole } from "@/lib/auth/guards";
@@ -19,13 +19,11 @@ async function PublicHeader() {
         navItems={publicNavItems}
         rightSlot={
           <>
-            <Link href="/login">
-              <Button variant="ghost" size="sm">
-                Log In
-              </Button>
+            <Link href="/login" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+              Log In
             </Link>
-            <Link href="/register">
-              <Button size="sm">Sign Up</Button>
+            <Link href="/register" className={buttonVariants({ size: "sm" })}>
+              Sign Up
             </Link>
           </>
         }
@@ -44,7 +42,7 @@ async function PublicHeader() {
     ? "/provider/application"
     : getDefaultPortalForRole(role);
   const portalLabel = hasPendingProviderApp
-    ? "Application Under Review"
+    ? "Application status"
     : getPortalLabelForRole(role);
   const displayName = ctx.profile.full_name || ctx.email;
 
@@ -58,11 +56,13 @@ async function PublicHeader() {
               {displayName}
             </span>
             <Badge variant={hasPendingProviderApp ? "warning" : "info"}>
-              {hasPendingProviderApp ? "PENDING PROVIDER" : role.toUpperCase()}
+              {hasPendingProviderApp
+                ? "Pending provider"
+                : `${role.charAt(0).toUpperCase()}${role.slice(1)}`}
             </Badge>
           </div>
-          <Link href={portalHref}>
-            <Button size="sm">{portalLabel}</Button>
+          <Link href={portalHref} className={buttonVariants({ size: "sm" })}>
+            {portalLabel}
           </Link>
           <LogoutButton variant="outline" redirectTo={null} />
         </>
@@ -77,7 +77,7 @@ function PublicHeaderFallback() {
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-dvh flex-col">
       <Suspense fallback={<PublicHeaderFallback />}>
         <PublicHeader />
       </Suspense>

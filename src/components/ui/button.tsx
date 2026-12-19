@@ -26,6 +26,28 @@ const sizeClasses: Record<ButtonSize, string> = {
 };
 
 /**
+ * Shared class builder so navigation links can share Button styling without nesting interactive elements.
+ */
+export function buttonVariants({
+  variant = "primary",
+  size = "md",
+  className,
+}: {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  className?: string;
+} = {}) {
+  return cn(
+    "inline-flex items-center justify-center gap-2 rounded-[6px] font-semibold transition-[background-color,border-color,color,filter] duration-[120ms] ease-out",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+    "disabled:pointer-events-none disabled:opacity-50",
+    variantClasses[variant],
+    sizeClasses[size],
+    className
+  );
+}
+
+/**
  * Reusable button component with variant, size, and loading states.
  */
 export function Button({
@@ -42,14 +64,7 @@ export function Button({
     <button
       type={type}
       disabled={disabled || isLoading}
-      className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-[6px] font-semibold transition-all duration-[120ms] ease-out",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-        "disabled:pointer-events-none disabled:opacity-50",
-        variantClasses[variant],
-        sizeClasses[size],
-        className
-      )}
+      className={buttonVariants({ variant, size, className })}
       {...props}
     >
       {isLoading && (

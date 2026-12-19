@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 import { DocumentUploader } from "@/components/provider/document-uploader";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/cn";
@@ -186,7 +185,7 @@ export default function BecomeProviderPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-6 lg:py-10">
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         {/* Left Step Indicator Rail (4 cols on desktop) */}
         <aside className="rounded-lg border border-border bg-surface p-5 lg:col-span-4">
@@ -252,7 +251,6 @@ export default function BecomeProviderPage() {
             {step === 1 && (
               <div className="space-y-5">
                 <div className="space-y-2">
-                  <Badge variant="accent">Provider onboarding</Badge>
                   <h1 className="text-2xl font-semibold tracking-[-0.3px] text-foreground sm:text-[32px] sm:leading-[38px]">
                     List your rental shop on RENT&amp;GO
                   </h1>

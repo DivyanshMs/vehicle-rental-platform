@@ -201,7 +201,7 @@ export default async function ProviderOverviewPage() {
             href={!isApproved ? "/provider/application" : "/provider/shops/new"}
             className="font-semibold underline"
           >
-            {!isApproved ? "Check application →" : "Create Rental Shop →"}
+            {!isApproved ? "Check application" : "Create Rental Shop"}
           </Link>
         </div>
       )}
@@ -216,7 +216,7 @@ export default async function ProviderOverviewPage() {
               href="/provider/bookings"
               className="text-xs font-medium text-foreground hover:underline"
             >
-              View all →
+              View all
             </Link>
           </div>
 
@@ -269,7 +269,7 @@ export default async function ProviderOverviewPage() {
               href="/provider/vehicles"
               className="text-xs font-medium text-foreground hover:underline"
             >
-              Manage all →
+              Manage all
             </Link>
           </div>
 
@@ -309,7 +309,7 @@ export default async function ProviderOverviewPage() {
                           className="h-12 w-16 shrink-0 rounded-[4px] border border-border object-cover"
                         />
                       ) : (
-                        <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-[4px] border border-border bg-surface-low text-[10px] text-muted">
+                        <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-[4px] border border-border bg-surface-low text-xs text-muted">
                           No photo
                         </div>
                       )}
@@ -325,7 +325,7 @@ export default async function ProviderOverviewPage() {
                       <span className="block text-xs font-semibold tabular-nums text-foreground">
                         {formatCurrency(v.daily_rate, v.currency)}/d
                       </span>
-                      <span className="inline-flex items-center gap-1 text-[11px] text-muted">
+                      <span className="inline-flex items-center gap-1 text-xs text-muted">
                         <span
                           className={`h-1.5 w-1.5 rounded-full ${
                             v.is_active && !v.is_moderated_disabled ? "bg-success" : "bg-outline"

@@ -216,7 +216,7 @@ export function CustomerBookingsList({
           action={
             <Link
               href="/search"
-              className="inline-flex h-10 items-center justify-center rounded-[6px] bg-accent px-4 text-sm font-semibold text-on-accent transition-all hover:brightness-95"
+              className="inline-flex h-10 items-center justify-center rounded-[6px] bg-accent px-4 text-sm font-semibold text-on-accent transition-[background-color,border-color,color,filter] duration-[120ms] ease-out hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               Browse vehicles
             </Link>
@@ -276,7 +276,7 @@ export function CustomerBookingsList({
 
                     <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="font-mono text-xs font-semibold tracking-wide text-muted tabular-nums">
+                        <span className="font-mono text-xs font-semibold tracking-wide text-muted tabular-slashed">
                           {booking.booking_reference}
                         </span>
                         <Badge variant={statusMeta.variant}>
@@ -315,7 +315,7 @@ export function CustomerBookingsList({
                     </p>
                     <Link
                       href={`/dashboard/bookings/${booking.id}`}
-                      className="inline-flex h-8 items-center justify-center rounded-[6px] bg-primary px-3 text-xs font-semibold text-primary-foreground transition-all hover:bg-primary-hover"
+                      className="inline-flex h-8 items-center justify-center rounded-[6px] bg-primary px-3 text-xs font-semibold text-primary-foreground transition-[background-color,border-color,color,filter] duration-[120ms] ease-out hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                     >
                       View Details
                     </Link>
@@ -347,7 +347,7 @@ export function CustomerBookingsList({
                   className="space-y-3 rounded-lg border border-border bg-surface p-4"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-muted tabular-nums">
+                    <span className="font-mono text-xs font-semibold text-muted tabular-slashed">
                       {booking.booking_reference}
                     </span>
                     <Badge variant={statusMeta.variant}>
@@ -389,7 +389,7 @@ export function CustomerBookingsList({
                     </p>
                     <Link
                       href={`/dashboard/bookings/${booking.id}`}
-                      className="inline-flex h-8 items-center justify-center rounded-[6px] bg-primary px-3 text-xs font-semibold text-primary-foreground transition-all hover:bg-primary-hover"
+                      className="inline-flex h-8 items-center justify-center rounded-[6px] bg-primary px-3 text-xs font-semibold text-primary-foreground transition-[background-color,border-color,color,filter] duration-[120ms] ease-out hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                     >
                       View details
                     </Link>

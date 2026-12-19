@@ -64,7 +64,7 @@ export function TopNavbar({ navItems, subtitle, rightSlot }: TopNavbarProps) {
             onClick={toggle}
             aria-expanded={isOpen}
             aria-label="Toggle navigation menu"
-            className="inline-flex items-center justify-center rounded-[6px] p-2 text-muted transition-colors duration-[120ms] hover:bg-surface-muted hover:text-foreground md:hidden"
+            className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-[6px] p-2 text-muted transition-colors duration-[120ms] hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:hidden"
           >
             <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
               {isOpen ? (

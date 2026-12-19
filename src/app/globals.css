@@ -74,6 +74,12 @@
   }
 }
 
+@layer utilities {
+  .tabular-slashed {
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

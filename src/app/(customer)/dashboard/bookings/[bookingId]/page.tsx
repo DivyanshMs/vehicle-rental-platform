@@ -124,7 +124,7 @@ export default async function CustomerBookingDetailPage({
           <CardContent className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div
               data-testid="handover-otp-code"
-              className="inline-flex items-center rounded-md border border-primary/30 bg-surface px-4 py-2.5 font-mono text-2xl font-bold tracking-[0.3em] text-foreground tabular-nums"
+              className="inline-flex items-center rounded-md border border-primary/30 bg-surface px-4 py-2.5 font-mono text-2xl font-bold tracking-[0.3em] text-foreground tabular-slashed"
             >
               {handoverOtp.otp_code}
             </div>
@@ -156,7 +156,7 @@ export default async function CustomerBookingDetailPage({
                         : "border-border bg-surface-muted/40 text-muted"
                     }`}
                   >
-                    <span className="block text-[10px] uppercase tracking-wider opacity-75">
+                    <span className="block text-xs font-medium opacity-75">
                       Step {idx + 1}
                     </span>
                     <span>{step.label}</span>
@@ -286,7 +286,7 @@ export default async function CustomerBookingDetailPage({
             {(booking.booking_status_history ?? [])
               .sort((a, b) => a.created_at.localeCompare(b.created_at))
               .map((event) => (
-                <li key={event.id} className="flex items-start justify-between gap-4 border-l-2 border-primary pl-3 text-xs">
+                <li key={event.id} className="flex items-start justify-between gap-4 border-l border-border pl-3 text-xs">
                   <div>
                     <p className="font-semibold text-foreground">{event.to_status.toUpperCase()}</p>
                     {event.note && <p className="text-muted">{event.note}</p>}

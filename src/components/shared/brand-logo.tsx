@@ -50,7 +50,7 @@ export function BrandLogo({
           theme === "dark" && "brightness-0 invert"
         )}
       />
-      {subtitle && <span className="mt-0.5 text-[10px] font-medium text-muted">{subtitle}</span>}
+      {subtitle && <span className="mt-0.5 text-xs font-medium text-muted">{subtitle}</span>}
     </Link>
   );
 }

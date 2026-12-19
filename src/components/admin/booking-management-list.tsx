@@ -78,7 +78,7 @@ export function BookingManagementList({ initialBookings }: { initialBookings: Ad
             <tbody className="divide-y divide-border">
               {bookings.map((b) => (
                 <tr key={b.id} className="hover:bg-surface-low/50">
-                  <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold tabular-nums text-foreground">
+                  <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold tabular-slashed text-foreground">
                     {b.booking_reference}
                   </td>
                   <td className="px-3 py-3 text-xs">

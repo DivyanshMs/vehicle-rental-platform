@@ -101,7 +101,7 @@ export function DocumentUploader({ paths, onChange, disabled = false }: Document
       </div>
 
       {error && (
-        <p role="alert" className="rounded-lg bg-red-50 p-2.5 text-xs text-danger">
+        <p role="alert" className="rounded-lg bg-danger-container p-2.5 text-xs text-on-danger-container">
           {error}
         </p>
       )}

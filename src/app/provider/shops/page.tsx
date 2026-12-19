@@ -50,7 +50,7 @@ export default async function ProviderShopsPage() {
       </div>
 
       {!isProviderApproved && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+        <div className="rounded-lg border border-warning/30 bg-warning-container p-4 text-sm text-on-warning-container">
           Your provider application must be approved by an administrator before you can create
           rental shops.
         </div>
@@ -102,7 +102,7 @@ export default async function ProviderShopsPage() {
                   Coords: {shop.latitude.toFixed(5)}, {shop.longitude.toFixed(5)}
                 </p>
                 {shop.rejection_reason && (
-                  <p className="rounded-md bg-red-50 p-2 text-xs text-danger">
+                  <p className="rounded-md bg-danger-container p-2 text-xs text-on-danger-container">
                     Reason: {shop.rejection_reason}
                   </p>
                 )}

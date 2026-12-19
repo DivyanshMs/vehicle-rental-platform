@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { GoogleAuthButton } from "@/components/auth/google-auth-button";
-import { BrandLogo } from "@/components/shared/brand-logo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -103,8 +102,7 @@ export function RegisterForm({ nextPath = "/dashboard/bookings" }: { nextPath?: 
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
-        <BrandLogo size="lg" className="mb-2 items-start" />
-        <CardTitle>
+        <CardTitle as="h1" className="text-xl">
           {isProviderIntent ? "Create a provider account" : "Create a customer account"}
         </CardTitle>
         <CardDescription>
